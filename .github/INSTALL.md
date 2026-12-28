@@ -2,6 +2,8 @@
 
 目前仅提供 Windows x64 版，Mac 版即将推出。　[返回图文首页](README.md)
 
+[![中文（当前）](images/lang-zh-on.svg)](INSTALL.md "中文") [![English](images/lang-en.svg)](INSTALL.en.md "English")
+
 ## 两种安装方式，任选一种
 
 安装前准备好支持本地插件的 Windows 版 Codex 和 [Node.js 24](https://nodejs.org/)。已有本插件的用户可以直接在面板里点「检查更新」。

@@ -14,6 +14,8 @@
 
 **[下载 Windows x64 首次安装包](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.20/codex-status-monitor-0.1.20-windows-x64-setup.zip)**　·　[让 Codex 帮我安装](INSTALL.md#让-codex-帮我安装)　·　[手动安装](INSTALL.md#自己手动安装)　·　[版本说明](https://github.com/VincentLai403/codex-work-status-monitor/releases/tag/v0.1.20)　·　[使用指南](../docs/USAGE.md)
 
+[![中文（当前）](images/lang-zh-on.svg)](README.md "中文") [![English](images/lang-en.svg)](README.en.md "English")
+
 ## 看懂小柴的信号
 
 | 桌面标记 | 你可以怎么理解 |
@@ -36,12 +38,7 @@
 - **🎨 颜色和材质**　星轨、并行标记、确认提醒可以各自选预设色、自选色，或开启「同步」跟随推理档位变色。标记、推理条和提醒可选实色或磨砂，磨砂底色的透明度也能调。
 - **📍 大小和位置**　图标默认解锁，拖到喜欢的位置后，移上鼠标就能锁定或隐藏。图标大小和不透明度都能调，头顶的提醒也会跟着缩放。
 
-<details>
-<summary>展开查看图片和提醒设置</summary>
-
 ![设置面板中的图片、提醒文字、感叹号开关和颜色选项](images/custom.png)
-
-</details>
 
 ### 🎛️ 哪些标记要显示，自己选
 
