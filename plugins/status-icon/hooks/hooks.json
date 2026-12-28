@@ -1,0 +1,114 @@
+{
+  "description": "记录本机任务和并行状态，监听权限请求、阻塞式提问及工具结束。活动对话仅在本机增量匹配结构化提问、回执、回答标识和任务完成或中断标志。仅保留必要状态与匿名标识，不保存命令、参数、结果或对话。档位或速度缺失时只读查询本机档位、模型及速度偏好。不联网、不作审批决定。",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$PLUGIN_ROOT/hooks/record.cjs\"",
+            "commandWindows": "node -e \"require(process.env.PLUGIN_ROOT + '/hooks/record.cjs')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$PLUGIN_ROOT/hooks/record.cjs\"",
+            "commandWindows": "node -e \"require(process.env.PLUGIN_ROOT + '/hooks/record.cjs')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$PLUGIN_ROOT/hooks/record.cjs\"",
+            "commandWindows": "node -e \"require(process.env.PLUGIN_ROOT + '/hooks/record.cjs')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$PLUGIN_ROOT/hooks/record.cjs\"",
+            "commandWindows": "node -e \"require(process.env.PLUGIN_ROOT + '/hooks/record.cjs')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$PLUGIN_ROOT/hooks/record.cjs\"",
+            "commandWindows": "node -e \"require(process.env.PLUGIN_ROOT + '/hooks/record.cjs')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$PLUGIN_ROOT/hooks/record.cjs\"",
+            "commandWindows": "node -e \"require(process.env.PLUGIN_ROOT + '/hooks/record.cjs')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$PLUGIN_ROOT/hooks/record.cjs\"",
+            "commandWindows": "node -e \"require(process.env.PLUGIN_ROOT + '/hooks/record.cjs')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(request_user_input|RequestUserInput|AskUserQuestion)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$PLUGIN_ROOT/hooks/record.cjs\"",
+            "commandWindows": "node -e \"require(process.env.PLUGIN_ROOT + '/hooks/record.cjs')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$PLUGIN_ROOT/hooks/record.cjs\"",
+            "commandWindows": "node -e \"require(process.env.PLUGIN_ROOT + '/hooks/record.cjs')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

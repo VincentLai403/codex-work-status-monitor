@@ -1,0 +1,30 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "status-icon",
+  "version": "0.1.20",
+  "description": "在 Windows 桌面显示可移动的任务图标，在 Codex 面板调整位置、动效和图片。",
+  "author": {
+    "name": "VinCL"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "工作状态监视",
+        "shortDescription": "桌面悬浮图标，自动显示 Codex 任务状态",
+        "longDescription": "在 Windows x64 桌面显示工作状态，默认显示键盘柴犬，支持自定义图片和 GIF 动图、并行标记和推理强度条。真实任务需本人审核九项钩子。工作时按当轮档位显示。空闲常驻显示可通过系统辅助功能只读识别前台 Codex 选档按钮。确认提醒还会在本机只读匹配活跃任务的新增提问、回答与任务结束标志，并通过系统辅助功能只读识别前台 Codex 的「跳过」按钮，不保存或上传对话内容。加速可能仅代表模型偏好。默认向 GitHub 检查公开版本，发现新版时提醒。点「立即更新」后下载、验签、备份并安装，面板会自动刷新。若需复核钩子，请本人核对并决定是否信任。其他平台仅提供面板。",
+        "developerName": "VinCL",
+        "category": "Productivity",
+        "brandColor": "#E43D51",
+        "logo": "./assets/icon.svg",
+        "logoDark": "./assets/icon-dark.svg",
+        "composerIcon": "./assets/icon.svg",
+        "composerIconDark": "./assets/icon-dark.svg",
+        "capabilities": [
+          "Interactive"
+        ],
+        "defaultPrompt": "打开工作状态监视设置"
+      },
+      "hooks": "./hooks/hooks.json"
+    }
+  }
+}

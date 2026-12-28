@@ -1,0 +1,28 @@
+name: 功能建议
+description: 告诉 VinCL 你在什么场景下想让小柴做得更好
+title: "[建议] "
+body:
+  - type: markdown
+    attributes:
+      value: 议题内容会公开。请隐去个人资料、设备路径和对话内容，不要上传数据库、密钥或原始日志。
+  - type: textarea
+    id: scene
+    attributes:
+      label: 你平时在什么场景下使用？
+      description: 描述碰到的具体不便。
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你希望它怎样表现？
+      description: 写出你的设想，以及怎样算解决了问题。
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: 现在怎样处理？
+      description: 可以附脱敏的示例图。
+    validations:
+      required: false

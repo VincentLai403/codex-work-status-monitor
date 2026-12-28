@@ -1,0 +1,68 @@
+name: 柴犬素材授权申请
+description: 计划在本插件许可范围以外使用柴犬形象时，请先申请
+title: "柴犬素材授权申请 · "
+body:
+  - type: markdown
+    attributes:
+      value: 请先查看[柴犬素材授权](https://github.com/VincentLai403/codex-work-status-monitor/blob/main/ARTWORK.md)。本议题会公开，请用 GitHub 账号接收回复。不要填写电话、私人邮箱、合同、价格或保密信息。
+  - type: input
+    id: applicant
+    attributes:
+      label: 申请主体
+      description: 可用公开的个人昵称或组织名，并注明申请账号。
+    validations:
+      required: true
+  - type: textarea
+    id: assets
+    attributes:
+      label: 希望使用哪些素材？
+      description: 说明头像、键盘动作或其他具体画面，附本仓库的文件路径或链接即可。
+    validations:
+      required: true
+  - type: textarea
+    id: project
+    attributes:
+      label: 项目、用途和使用范围
+      description: 说明展示位置、渠道、范围和是否再分发。只写可公开的概况。
+    validations:
+      required: true
+  - type: dropdown
+    id: commercial
+    attributes:
+      label: 是否涉及商业用途？
+      options:
+        - 非商业
+        - 商业或推广
+        - 尚未确定，需进一步沟通
+    validations:
+      required: true
+  - type: textarea
+    id: edits
+    attributes:
+      label: 计划怎样修改？
+      description: 如不修改，请填写「原样使用」。
+    validations:
+      required: true
+  - type: input
+    id: duration
+    attributes:
+      label: 使用期限和地区
+      description: 请注明开始与结束时间，以及面向的地区。
+    validations:
+      required: true
+  - type: textarea
+    id: credit
+    attributes:
+      label: 计划如何署名？
+      description: 请说明署名文字和位置。
+    validations:
+      required: true
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: 授权确认
+      options:
+        - label: 我会等权利人明确书面同意后，再按约定范围使用。申请、关闭议题或未获回复均不代表授权。
+          required: true
+    validations:
+      required: true

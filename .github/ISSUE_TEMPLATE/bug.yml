@@ -1,0 +1,64 @@
+name: 故障反馈
+description: 安装、显示、任务跟随或更新遇到了问题
+title: "[故障] "
+body:
+  - type: markdown
+    attributes:
+      value: 议题内容会公开。请隐去个人资料、设备路径和对话内容，不要上传数据库、密钥或原始日志。 安全问题请先阅读[安全反馈](https://github.com/VincentLai403/codex-work-status-monitor/blob/main/.github/SECURITY.md)。
+  - type: input
+    id: version
+    attributes:
+      label: 插件版本
+      placeholder: 例如 0.1.20
+      description: 可在面板或所下载的安装包名称中查看。
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: 运行环境
+      description: Windows 版本和架构、Codex 版本、Node.js 版本。不清楚的项目写「未知」即可。
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 问题发生在哪一步？
+      options:
+        - 安装或连接
+        - 钩子审核或任务状态
+        - 图标、动画与上传图片
+        - 确认提醒
+        - 检查更新或安装新版
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 怎样重现？
+      description: 按顺序写下操作。如果是升级问题，请注明原版本和目标版本。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 原本希望看到什么？
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际发生了什么？
+      description: 可以提供去除隐私后的提示文字或局部截图。
+    validations:
+      required: true
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: 隐私检查
+      options:
+        - label: 我已确认内容可以公开。
+          required: true
+    validations:
+      required: true

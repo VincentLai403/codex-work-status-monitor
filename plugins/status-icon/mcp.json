@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "status-icon": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server.mjs"
+      ],
+      "cwd": "${PLUGIN_DATA}",
+      "env": {
+        "STATUS_ICON_DATA": "${PLUGIN_DATA}",
+        "STATUS_ICON_DESKTOP": "1"
+      }
+    }
+  }
+}
