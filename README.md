@@ -1,6 +1,6 @@
 # 工作状态监视 · Codex Status Monitor
 
-**原作者 VinCL**　·　0.1.22 Beta　·　Windows x64　·　[代码许可](LICENSE)　·　[柴犬素材授权](ARTWORK.md)
+**原作者 VinCL**　·　0.1.24 Beta　·　Windows x64　·　[代码许可](LICENSE)　·　[柴犬素材授权](ARTWORK.md)
 
 **代码按 MIT 开源。柴犬形象仅授权用于《工作状态监视》本身。** 在其他项目复用代码时，请换成自己的形象，或另行取得素材授权。
 
@@ -20,19 +20,19 @@
 
 点面板顶部「关闭 / 开启」旁的 **English** 或 **中文** 即可切换语言。插件记住你的选择，不改动自定义提醒文字。
 
-Select **English** next to **关闭 / 开启** at the top of the panel. Select **中文** to switch back. The plugin remembers your choice. [English guide](https://github.com/VincentLai403/codex-work-status-monitor/blob/v0.1.22/.github/README.en.md) · [Installation and verification](https://github.com/VincentLai403/codex-work-status-monitor/blob/v0.1.22/.github/INSTALL.en.md)
+Select **English** next to **关闭 / 开启** at the top of the panel. Select **中文** to switch back. The plugin remembers your choice. [English guide](https://github.com/VincentLai403/codex-work-status-monitor/blob/v0.1.24/.github/README.en.md) · [Installation and verification](https://github.com/VincentLai403/codex-work-status-monitor/blob/v0.1.24/.github/INSTALL.en.md)
 
 ## 第一次安装
 
 1. 在 Windows x64 上准备支持本地插件的 Codex 和 [Node.js](https://nodejs.org/) 24。用终端运行 `node --version` 确认可用。桌面图标需要 Windows x64，其他平台仅提供面板，未做完整兼容验证。
-2. 在项目的 [Releases](https://github.com/VincentLai403/codex-work-status-monitor/releases) 页面找到这个版本，下载本地安装包 `codex-status-monitor-0.1.22-windows-x64-setup.zip`。完整解压到可写、准备长期保留的位置。打开解压出来的「工作状态监视」文件夹。选择同时含有 `.agents`、`plugins` 和本说明的文件夹。要在面板内安装以后的更新，请使用专用的 Windows 安装包。源码目录含开发文件，需要手动升级。
+2. 从项目的 [v0.1.24 发布页](https://github.com/VincentLai403/codex-work-status-monitor/releases/tag/v0.1.24) 下载首次安装包 `codex-status-monitor-0.1.24-windows-x64-setup.zip`。完整解压到可写、准备长期保留的位置。打开解压出来的「工作状态监视」文件夹。选择同时含有 `.agents`、`plugins` 和本说明的文件夹。要在面板内安装以后的更新，请使用专用的 Windows 安装包。源码目录含开发文件，需要手动升级。
 3. 在 Codex 打开「插件 → 添加 → 添加插件市场」，把上一步目录的完整路径填入「来源」。「Git 引用」和「稀疏路径」留空。在「工作状态 · 本地插件」下找到「工作状态监视」，核对来源后安装。
 4. 打开插件面板，先在「状态模拟」中切换空闲和工作。**模拟只改变预览。** 右侧外观设置会同步到桌面。新安装默认使用键盘柴犬，可以直接拖动。
 
 如需校验下载文件，在下载目录打开 PowerShell，运行下面的命令，将结果与发布页所附 `SHA256SUMS.txt` 中对应文件的一行核对。若不一致，请停止安装。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.22-windows-x64-setup.zip"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.24-windows-x64-setup.zip"
 ```
 
 ## 让柴犬跟着真实任务动起来
@@ -43,17 +43,17 @@ Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.22-windo
 
 | 桌面上看到什么 | 它表示什么 |
 | --- | --- |
-| 黄色闪电 | 检测到加速或速度偏好，不能证明实际提速 |
+| 黄色闪电 | 自动模式下，工作时优先显示当轮的加速状态。缺少当轮信号时，先看对话设置，再看模型偏好。闪电只表示加速设置 |
 | 中间的颜色条 | 推理强度，极高为橙色，Ultra 为紫色，持续档为彩虹色。颜色条不表示完成百分比 |
 | 右侧爪印或其他图案 | 自动模式下，两个及以上任务同时活动 |
-| 顶部提醒 | 存在受支持的待答提问或权限请求，请回到 Codex 处理 |
+| 顶部提醒 | 有待答提问或需要本人处理的权限请求。插件会过滤已识别的自动审核请求 |
 
 三项状态标记默认是「自动」。改成「常驻」后，即使当前没有对应的活动，图案也可能一直显示。可以选择星轨、内置柴犬头像，或换成自己的图片和 GIF。[详细设置和确认提醒](docs/USAGE.md)
 
 ## 权限和隐私
 
 - **本机数据**　插件保存显示设置、图片副本、任务时间、标识摘要和档位等必要信息。关联的 Codex 进程编号与启动时间仅用于本机状态核对。事件处理和图片解码在本机进行。插件自身不上传用户图片、对话或凭据，不代为回答或审批。
-- **会话记录**　插件可只读查询本机任务元数据和模型偏好，并在内存中检查活动会话记录里的结构化标志，包括轮次、选档、提问、回答、任务完成和中断。不会把对话正文、命令参数或工具结果写进插件数据库。
+- **会话记录**　插件可只读查询本机任务元数据和模型偏好，并在内存中检查活动会话记录里的结构化标志，包括轮次、选档、加速设置、审核方式、提问、回答、任务完成和中断。不会把对话正文、命令参数或工具结果写进插件数据库。
 - **系统辅助功能**　空闲常驻展示时可读取前台 Codex 选档按钮。只有一项对话提问待答时可检测「跳过」按钮和主键点击。不会代点或读取输入框正文。快速点击、键盘跳过、多项提问及部分客户端可能无法识别。
 - **桌面组件**　随包提供 Windows x64 原生模块及[第三方声明](plugins/status-icon/desktop/vendor/LICENSE.txt)。插件服务负责绘图，无须额外的常驻桌面程序、管理员权限或开机启动项。详情见[数据范围](docs/USAGE.md#真实任务与数据)。
 
@@ -93,6 +93,8 @@ Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.22-windo
 
 | 版本 | 更新内容 |
 | --- | --- |
+| **v0.1.24 Beta** | **减少误报，保留真正等你确认的提醒。** 从 v0.1.22 升级后，小柴会过滤已识别的自动审核请求。如果能按编号识别自动审核的操作，该操作完成后，小柴会保留另一项等待你确认的提醒。闪电优先看当轮加速信号，缺失时先看当前对话的开关，再看模型偏好。如果开始监听时审核或加速记录还没写完，小柴能等记录写完再识别。 |
+| **v0.1.23 Beta · 内部验证，未公开发布** | 验证自动审核和人工确认的区分，以及各对话加速开关对闪电显示的影响。这些修复随 v0.1.24 首次公开。 |
 | **v0.1.22 Beta** | **重开 Codex 后，小柴能及时休息了。** 修复任务中断后漏收结束通知、重开后仍显示工作的问题。插件会核对原来的 Codex 进程，只清理确认失效的任务记录。其他对话和子任务仍在运行时，小柴会继续工作。 |
 | **v0.1.21 Beta** | **新增中文和英文切换。** 在顶部开关旁选择语言，重新打开面板会记住选择。内置提醒随语言切换，自定义提醒保持原文。中英文指南配有对应的界面截图。 |
 | **v0.1.20 Beta** | **首次公开发布。** 在 Windows 桌面显示 Codex 的工作、空闲和等待确认状态。默认使用键盘柴犬，支持自定义图片或 GIF、提醒文字和颜色，可分别设置加速、推理强度与并行标记。支持在面板内检查并安装签名更新。 |

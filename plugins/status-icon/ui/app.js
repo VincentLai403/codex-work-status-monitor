@@ -172,6 +172,7 @@ function mountStatusPanel(boot,resume=null){
   "标准":"Standard",
   "加速模式":"Speed",
   "加速偏好":"Speed preference",
+  "对话加速设置":"Thread speed setting",
   "本机面板":"Local panel",
   "桌面已隐藏":"Desktop icon hidden",
   "桌面已锁定":"Desktop icon locked",
@@ -1245,7 +1246,7 @@ function desktopInfo(d){
  const st=lastSignal
  const tier=Number.isInteger(st.level)&&st.level>=0&&st.level<names.length?names[st.level]:'未知'
  const rate=st.fast===true?'快速':st.fast===false?'标准':'未知'
- const label=st.fastSource==='event'?'加速模式':'加速偏好'
+ const label=st.fastSource==='event'?'加速模式':st.fastSource==='thread'?'对话加速设置':'加速偏好'
  const vis=!d?.available?'本机面板':!s.show||!s.opacity?'桌面已隐藏':d.visible?(desktopLocked?'桌面已锁定':'桌面可拖动'):'等待桌面图标'
  setNote(get('.kr-info'),()=>{
   const effort=tier!=='未知'?t('推理强度')+' '+t(tier):t(Number.isInteger(st.displayLevel)?'推理强度待读取，沿用上次配色':'推理强度待读取')

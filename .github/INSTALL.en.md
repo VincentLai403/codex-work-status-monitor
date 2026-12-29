@@ -28,7 +28,7 @@ Codex needs permission to reach GitHub and work with local files. If a folder wi
 
 ## Install manually
 
-1. [Download the Windows x64 first-time installation ZIP](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.22/codex-status-monitor-0.1.22-windows-x64-setup.zip). [Verify the download](#verify-the-download) before extracting it.
+1. [Download the Windows x64 first-time installation ZIP](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.24/codex-status-monitor-0.1.24-windows-x64-setup.zip). [Verify the download](#verify-the-download) before extracting it.
 2. Extract the ZIP to a location you can write to and keep. Open **工作状态监视**. If your extraction tool created another outer folder, go one level deeper. Copy the full path of the folder containing `.agents`, `docs`, `plugins`, and `README.md`.
 3. Open **Plugins → Add → Add plugin marketplace** in Codex. Fill in the fields below and select **Add marketplace**.
 4. Under **工作状态 · 本地插件**, find **工作状态监视** and click **Install**. Keep the extracted folder in place for future updates.
@@ -43,10 +43,10 @@ This ZIP contains a local marketplace. Select its root folder. Do not select the
 
 ## Verify the download
 
-Download [SHA256SUMS.txt](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.22/SHA256SUMS.txt) from the same release. In PowerShell, open the folder containing the downloaded ZIP and run this command.
+Download [SHA256SUMS.txt](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.24/SHA256SUMS.txt) from the same release. In PowerShell, open the folder containing the downloaded ZIP and run this command.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.22-windows-x64-setup.zip"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.24-windows-x64-setup.zip"
 ```
 
 Compare the hash with the line for **the exact same filename** in `SHA256SUMS.txt`. Uppercase and lowercase letters are equivalent. If they differ, stop and download the correct files from this project's release page.
@@ -82,7 +82,7 @@ Try the simulation first if you like. It does not require hook approval. To foll
 | `SubagentStart` | Counts an active subtask. |
 | `SubagentStop` | Stops counting that subtask. |
 | `SessionEnd` | Clears task and alert records for that session. |
-| `PermissionRequest` | Records a pending permission request without deciding it. |
+| `PermissionRequest` | Filters out recognized automatic reviews and tracks pending requests. It never approves or denies them. |
 | `PreToolUse` | Recognizes a supported tool call that waits for user input. |
 | `PostToolUse` | Clears the corresponding wait when the tool finishes. |
 

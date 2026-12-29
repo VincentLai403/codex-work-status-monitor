@@ -1,6 +1,6 @@
 'use strict';
-// Do not inspect chat files or log data. If hook fields are missing, the only
-// fallback is the current thread's model/effort and that model's local speed preference.
+// Sample hook fields first. The live metadata reader can refine this fallback
+// for the same turn. A model preference alone is not a measurement of speed.
 const path=require('node:path'),os=require('node:os'),fs=require('node:fs');
 const levels=['low','medium','high','xhigh','max','ultra','persistent'];
 const rank=x=>levels.indexOf(x);
@@ -21,7 +21,7 @@ function local(home,file,query,timeout=80){
  finally{db.close()}
 }
 function sample(e){
- let level=rank(e.reasoning_effort??e.settings?.reasoning_effort),fast=speed(e.service_tier??e.fast_mode);
+ let level=rank(e.reasoning_effort??e.settings?.reasoning_effort),fast=speed(e.service_tier)??speed(e.fast_mode)??speed(e.settings?.service_tier)??speed(e.settings?.fast_mode);
  let levelSource=level>=0?'event':'unknown',fastSource=fast===null?'unknown':'event';
  const home=process.env.CODEX_HOME||path.join(os.homedir(),'.codex');
  if((level<0||fast===null)&&threadId(e.session_id)){
@@ -66,4 +66,4 @@ function current(db,now,lease){
  }
  return {...signal,current:!!row};
 }
-module.exports={sample,current,active,levels,readLevel,valid,threadId};
+module.exports={speed,sample,current,active,levels,readLevel,valid,threadId};

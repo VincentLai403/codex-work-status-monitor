@@ -1,6 +1,6 @@
 # Codex Status Monitor
 
-**Created by VinCL** · Windows x64 · Local plugin for Codex · v0.1.22 Beta
+**Created by VinCL** · Windows x64 · Local plugin for Codex · v0.1.24 Beta
 
 **When Codex gets to work, your Shiba starts typing.** 🐾 Keep writing or editing your video. A quick glance at your desktop tells you whether Codex is busy or your Shiba is napping on the keyboard. When Codex needs your input, a little sign pops up above the icon.
 
@@ -12,7 +12,7 @@
 
 **Available for Windows x64. A Mac version is coming soon.**
 
-**[Download for Windows x64](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.22/codex-status-monitor-0.1.22-windows-x64-setup.zip)** · [Ask Codex to install it](INSTALL.en.md#ask-codex-to-install-it) · [Install manually](INSTALL.en.md#install-manually) · [Version history](#version-history) · [User guide (Chinese)](../docs/USAGE.md)
+**[Download for Windows x64](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.24/codex-status-monitor-0.1.24-windows-x64-setup.zip)** · [Ask Codex to install it](INSTALL.en.md#ask-codex-to-install-it) · [Install manually](INSTALL.en.md#install-manually) · [Version history](#version-history) · [User guide (Chinese)](../docs/USAGE.md)
 
 [![中文](images/lang-zh.svg)](README.md "中文") [![English (current)](images/lang-en-on.svg)](README.en.md "English")
 
@@ -22,10 +22,10 @@
 
 | Indicator | What it means |
 | --- | --- |
-| ⚡ Yellow lightning bolt | The plugin detected a fast-mode signal while Codex was working. It may reflect the selected speed preference alone. |
+| ⚡ Yellow lightning bolt | In Auto mode, the bolt uses the speed signal for the current turn when available. Otherwise it checks the thread speed setting first, then the model preference. The bolt indicates a setting only. |
 | 🌈 Reasoning effort bar | Orange means Extra High, purple means Ultra, and a moving rainbow means Persistent. Color shows the effort level. Bar length does not indicate task progress. |
 | 🐾 Parallel tasks | In Auto mode, this appears when two or more tasks are active. The default shape is a circle. The demo uses a paw print. |
-| 🔔 Alert above the icon | A supported question or permission request needs your attention. Return to Codex to respond. |
+| 🔔 Alert above the icon | A question or permission request needs your input. Requests identified as automatically reviewed by Codex do not trigger this alert. |
 
 ## 🎨 Want a different desk buddy?
 
@@ -78,7 +78,7 @@ If your device policy restricts automated installation, follow the manual instru
 
 ### Install manually
 
-1. **[Download the first-time installation ZIP](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.22/codex-status-monitor-0.1.22-windows-x64-setup.zip)** ending in `-windows-x64-setup.zip`. [Verify the checksum](INSTALL.en.md#verify-the-download), then extract it to a writable location you can keep. It contains a single folder named **工作状态监视**.
+1. **[Download the first-time installation ZIP](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.24/codex-status-monitor-0.1.24-windows-x64-setup.zip)** ending in `-windows-x64-setup.zip`. [Verify the checksum](INSTALL.en.md#verify-the-download), then extract it to a writable location you can keep. It contains a single folder named **工作状态监视**.
 2. **Copy the folder path.** Open **工作状态监视**. Look for `.agents`, `docs`, `plugins`, and `README.md` together. Copy this folder's full path from the File Explorer address bar. If your extractor created an extra outer folder, use the inner **工作状态监视** folder.
 3. **Add a marketplace.** In Codex, open **Plugins → Add → Add plugin marketplace**. Paste the folder path into **Source**. Leave **Git ref** and **Sparse paths** blank. Select **Add marketplace**. Use the extracted folder path here. A ZIP path will not work.
 4. **Install the plugin.** Find **工作状态监视** in **工作状态 · 本地插件** and select **Install**. Keep the extracted folder for future updates.
@@ -112,8 +112,8 @@ The plugin verifies the signature and files, backs up the installed version, ins
 ## Good to know
 
 - **Still typing after a task ends?** Check other chats and subtasks first. After a restart, the plugin clears entries for Codex processes it can confirm have exited. If end events are missing and the plugin cannot confirm that the original process has exited, the icon may stay busy until about **two hours after the task started**. A task running longer than two hours may also stop being counted early. Use Codex to confirm the actual task state.
-- **Alerts can linger.** A quick click, a keyboard shortcut to skip a question, or several questions at once can delay dismissal. Task tracking in regular ChatGPT chats has not been verified.
-- **Local data.** The plugin stores the associated Codex process ID and start time locally to check task status. When needed, it matches new question and answer events for active tasks. It can use Windows accessibility APIs to read the effort selector in the foreground Codex window while idle with a persistent indicator, or the Skip button for a single pending question. It does not click, approve requests, or save conversation text. Update requests do not include conversations, images, or personal settings. [Data handling details (Chinese)](../docs/USAGE.md#真实任务与数据)
+- **Alert limitations.** Missing approval metadata can cause a false alert. A quick click, a keyboard shortcut to skip a question, or several questions at once can delay dismissal. Task tracking in regular ChatGPT chats has not been verified.
+- **Local data.** The plugin stores the associated Codex process ID and start time locally to check task status. For active tasks, it reads the thread speed setting, the approval mode, and new question and answer events locally. It can use Windows accessibility APIs to read the effort selector in the foreground Codex window while idle with a persistent indicator, or the Skip button for a single pending question. It does not click, approve requests, or save conversation text. Update requests do not include conversations, images, or personal settings. [Data handling details (Chinese)](../docs/USAGE.md#真实任务与数据)
 - **Disable or uninstall.** Find **工作状态监视** in Codex plugin management. Disabling or uninstalling the plugin can leave the extracted folder and local preferences in place. Keep any database containing personal images private.
 
 ## 🧡 Help look after the Shiba
@@ -126,6 +126,8 @@ The plugin verifies the signature and files, backs up the installed version, ins
 
 | Version | What changed |
 | --- | --- |
+| **v0.1.24 Beta** | **Fewer false alerts and a more accurate fast mode indicator.** After you upgrade from v0.1.22, the Shiba skips alerts for recognized automatic reviews. When an automatically reviewed operation finishes, the plugin uses its ID, if available, to avoid clearing a separate request that still needs your approval. The bolt checks the current turn’s fast mode signal first, then the thread setting, then the model preference. If a review or fast mode record is partly written when monitoring starts, the plugin can read it once it’s complete. |
+| **v0.1.23 Beta · Internal validation only (unreleased)** | Tested how the plugin distinguishes automatic reviews from manual approvals and follows each thread’s fast mode setting. These fixes first shipped in v0.1.24. |
 | **v0.1.22 Beta** | **Fixed a stuck busy indicator after restarting Codex.** If an interrupted task never sent a stop event, the plugin now checks whether its original Codex process has exited. It removes only confirmed stale entries. Other active chats and subtasks still count. |
 | **v0.1.21 Beta** | **Added Chinese and English language controls.** Choose a language next to the on/off switch. The panel remembers your choice. Built-in alerts follow the selected language, and custom messages keep their original text. Each guide now has matching screenshots. |
 | **v0.1.20 Beta** | **First public release for Windows.** The desktop icon shows when Codex is working, idle, or waiting for confirmation. Keep the default keyboard Shiba or use your own image or GIF. Customize alert text and colors, configure the speed, reasoning effort, and parallel task indicators independently, and install signed updates from the panel. |

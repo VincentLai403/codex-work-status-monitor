@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const os=require('node:os');
 const {DatabaseSync}=require('node:sqlite');
-const {threadId,levels}=require('./signals.cjs');
+const {threadId,levels,speed}=require('./signals.cjs');
 const {createHash}=require('node:crypto');
 // Match only the fixed envelope at the front. Never parse the result text.
 const terminal=/^\{"timestamp":"[^"]{10,45}",(?:"ordinal":\d+,)?"type":"event_msg","payload":\{"type":"(?:task_complete|turn_aborted)","turn_id":"([A-Za-z0-9_-]{1,160})"[,}]/;
@@ -14,35 +14,74 @@ function endsTurn(line,turn){
   return !!id&&createHash('sha256').update(id).digest('hex').slice(0,32)===turn;
 }
 const turnPrefix=/^\{"timestamp":"[^"]{10,45}",(?:"ordinal":\d+,)?"type":"turn_context","payload":\{/;
-function turnLevel(line,turn){
-  if(!turn||line.length>32768||!turnPrefix.test(line.toString('utf8',0,150)))return -1;
+const settingsPrefix=/^\{"timestamp":"[^"]{10,45}",(?:"ordinal":\d+,)?"type":"event_msg","payload":\{"type":"thread_settings_applied",/;
+// Only host metadata envelopes qualify. Never infer permissions or speed
+// from quoted text, tool output, or a previous turn's reviewer.
+function contextInfo(line,sid,turn){
+  if(!turn||line.length>32768)return null;
+  const head=line.toString('utf8',0,Math.min(192,line.length));
+  const context=turnPrefix.test(head);
+  if(!context&&!settingsPrefix.test(head))return null;
   try{
-    const {turn_id,effort}=JSON.parse(line).payload;
-    if(typeof turn_id==='string'&&turn_id.length<=512&&createHash('sha256').update(turn_id).digest('hex').slice(0,32)===turn)
-      return levels.indexOf(effort);
-  }catch{}
-  return -1;
+    const {payload:p}=JSON.parse(line);
+    if(context){
+      if(typeof p.turn_id!=='string'||p.turn_id.length>512||
+         createHash('sha256').update(p.turn_id).digest('hex').slice(0,32)!==turn)return null;
+      const reviewer=['auto_review','user'].includes(p.approvals_reviewer)?p.approvals_reviewer:null;
+      return {level:levels.indexOf(p.effort),reviewer,fast:speed(p.service_tier)??speed(p.fast_mode),context:true};
+    }
+    if(p.thread_id!==sid)return null;
+    const fast=speed(p.thread_settings?.service_tier)??speed(p.thread_settings?.fast_mode);
+    return fast===null?null:{fast};
+  }catch{return null}
 }
-// The current turn header can precede UserPromptSubmit. Inspect only the
-// bounded tail for a matching header. Never replay any question before offset.
-function firstLevel(file,offset,turn){
-  if(!turn||offset<=0)return -1;
-  const size=Math.min(65536,offset),buf=Buffer.alloc(size);
-  let fd;
+// The header can precede submission. The most recent setting may also
+// precede a large voice handoff. Scan backwards once, in bounded blocks,
+// skipping non-metadata lines without decoding them. Never replay a prompt.
+function firstContext(file,offset,sid,turn){
+  const result={info:{level:-1,fast:null,reviewer:null,live:false},boundary:null};
+  if(offset<=0)return result;
+  const initial=result.info;
+  let fd,at=offset,carry=Buffer.alloc(0),oversized=false;
+  const floor=Math.max(0,offset-(turn?2*1024*1024:1));
   try{
     fd=fs.openSync(file,'r');
-    const length=fs.readSync(fd,buf,0,size,offset-size);
-    let end=buf.lastIndexOf(10,length-1);
-    while(end>0){
-      const at=buf.lastIndexOf(10,end-1)+1;
-      const level=turnLevel(buf.subarray(at,end),turn);
-      if(level>=0)return level;
-      end=at-1;
+    while(at>floor){
+      const n=Math.min(at-floor,65536),buf=Buffer.alloc(n+carry.length);
+      at-=n;
+      try{
+        if(fs.readSync(fd,buf,0,n,at)!==n)break;
+        carry.copy(buf,n);carry.fill(0);
+        let end=buf.length;
+        // Submission can land inside a record, even inside its prefix. Keep
+        // only a byte position. A line spanning this block is already too long.
+        if(at+n===offset&&buf[n-1]!==10){
+          end=buf.lastIndexOf(10);
+          result.boundary=at+end+1;
+          oversized=end<0;
+        }
+        while(end>0){
+          const start=buf.lastIndexOf(10,end-1)+1;
+          if(!start&&at>0)break;
+          if(!oversized&&end-start<=32768&&buf[start]===123){
+            const info=contextInfo(buf.subarray(start,end),sid,turn);
+            if(info){
+              if(initial.level<0&&info.level>=0)initial.level=info.level;
+              if(!initial.reviewer&&info.reviewer)initial.reviewer=info.reviewer;
+              if(initial.fast===null&&info.fast!==null)initial.fast=info.fast;
+              if(initial.level>=0&&initial.reviewer&&initial.fast!==null)return result;
+            }
+          }
+          oversized=false;
+          end=start-1;
+        }
+        oversized=oversized||end>32768;
+        carry=!oversized&&end>0?Buffer.from(buf.subarray(0,end)):Buffer.alloc(0);
+      }finally{buf.fill(0)}
     }
-  }catch{}finally{buf.fill(0);if(fd!==undefined)fs.closeSync(fd)}
-  return -1;
+  }catch{}finally{carry.fill(0);if(fd!==undefined)fs.closeSync(fd)}
+  return result;
 }
-
 const prefix=/^\{"timestamp":"[^"]{10,45}",(?:"ordinal":\d+,)?"type":"response_item","payload":\{"type":"(function_call|function_call_output|message)"/;
 const tag=Buffer.from('"name":"request_user_input_async"');
 const reply=Buffer.from('<send_user_message_question_reply>');
@@ -104,12 +143,18 @@ function openStream(sid,home,offset,turn){
   const state={keys:new Map()},max=256*1024;
   let cursor=fs.statSync(resolved).size,partial=Buffer.alloc(0),skip=false,largeEnd=false;
   if(Number.isSafeInteger(offset)&&offset>=0&&offset<=cursor&&cursor-offset<=4*1024*1024)cursor=offset;
-  let measured=firstLevel(resolved,cursor,turn),finished=false;
+  let {info,boundary}=firstContext(resolved,cursor,sid,turn),finished=false;
+  function update(change,live){
+    info={...info};
+    if(change.level>=0)info.level=change.level;
+    if(change.reviewer)info.reviewer=change.reviewer;
+    if(change.fast!==null){info.fast=change.fast;info.live=live&&!change.context}
+  }
   function read(){
     let fd;
     try{
       const size=fs.statSync(resolved).size;
-      if(size<cursor){cursor=size;state.keys.clear();partial.fill(0);partial=Buffer.alloc(0);skip=largeEnd=false}
+      if(size<cursor){cursor=size;boundary=null;state.keys.clear();partial.fill(0);partial=Buffer.alloc(0);skip=largeEnd=false}
       if(size>cursor){
         if(fs.realpathSync.native(resolved)!==resolved)return false;
         fd=fs.openSync(resolved,'r');
@@ -118,6 +163,23 @@ function openStream(sid,home,offset,turn){
         cursor+=length;
         for(let i=0,e;i<length;i=e+1){
           e=buf.indexOf(10,i);const end=e<0?length:e;
+          if(boundary!==null){
+            // Revisit the crossing line once, only after its newline. Never
+            // replay a question, reply or terminal event from before the hook.
+            if(e<0)break;
+            const start=boundary,n=cursor-length+end-start;
+            boundary=null;
+            if(turn&&n<=32768){
+              const line=Buffer.alloc(n);
+              try{
+                if(fs.readSync(fd,line,0,n,start)===n){
+                  const change=contextInfo(line,sid,turn);
+                  if(change)update(change,false);
+                }
+              }finally{line.fill(0)}
+            }
+            continue;
+          }
           if(!skip&&end-i+partial.length>max){
             // A completion may include a very long final result. Retain just the
             // matched envelope until we see its newline, never the result body.
@@ -128,8 +190,8 @@ function openStream(sid,home,offset,turn){
           if(!skip){
             const data=partial.length?Buffer.concat([partial,buf.subarray(i,end)]):buf.subarray(i,end);
             if(e<0){partial=Buffer.from(data);break}
-            const value=turnLevel(data,turn);
-            if(value>=0)measured=value;
+            const change=contextInfo(data,sid,turn);
+            if(change)update(change,true);
             else if(turn&&endsTurn(data,turn))finished=true;
             else feed(data,state);
           }
@@ -144,7 +206,8 @@ function openStream(sid,home,offset,turn){
     return [...state.keys.values()].some(Boolean);
   }
   read.finished=()=>finished;
-  read.level=()=>measured;
+  read.level=()=>info.level;
+  read.context=()=>info;
   read.pending=()=>[...state.keys].filter(([,accepted])=>accepted).map(([id])=>id);
   read.skip=id=>{
     if(state.keys.get(id)!==true)return;
@@ -187,9 +250,9 @@ function monitor(db,box,lease,watch,applyLevel,finishTurn){
           else item.next=now+1000;
         }catch{item.next=now+1000}
       }
-      const level=item.read?.level();
-      if(applyLevel&&level>=0&&level!==item.applied){
-        try{applyLevel(db,session,at,turn,level,now);item.applied=level}catch{}
+      const context=item.read?.context();
+      if(applyLevel&&context&&context!==item.applied){
+        try{applyLevel(db,session,at,turn,context.level,now,context);item.applied=context}catch{}
       }
       if(finishTurn&&item.read?.finished()){
         try{

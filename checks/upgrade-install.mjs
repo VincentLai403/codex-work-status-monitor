@@ -1,12 +1,16 @@
 // Exercise the installed old and new plugins in one disposable, isolated Codex home.
-// Arguments: Codex executable, test directory, old 0.1.14/15/16/17/18/19/20/21 marketplace, new marketplace.
+// Arguments: Codex executable, test directory, previous marketplace (0.1.14 or later), new marketplace.
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
+import {compare,treeHash} from '../plugins/status-icon/auth.mjs';
 const [exe,base,oldSource,newSource]=process.argv.slice(2);
+assert.ok(exe&&base&&oldSource&&newSource,'Pass Codex, scratch folder, previous and candidate marketplaces');
+const current=JSON.parse(fs.readFileSync(new URL('../plugins/status-icon/plugin.json',import.meta.url))).version;
+assert.ok(compare(current,'0.1.23')>=0);
 const root=fs.mkdtempSync(path.join(base,'upgrade-'));
 const home=path.join(root,'profile'), market=path.join(root,'本地 测试');
 fs.mkdirSync(home);
@@ -28,7 +32,8 @@ function install(source,version) {
 }
 const require=createRequire(import.meta.url);
 const previous=JSON.parse(fs.readFileSync(path.join(oldSource,'plugins/status-icon/.codex-plugin/plugin.json'))).version;
-assert.ok(['0.1.14','0.1.15','0.1.16','0.1.17','0.1.18','0.1.19','0.1.20','0.1.21'].includes(previous));
+assert.ok(compare(previous,'0.1.14')>=0&&compare(previous,current)<0);
+assert.equal(JSON.parse(fs.readFileSync(path.join(newSource,'plugins/status-icon/plugin.json'))).version,current);
 const first=install(oldSource,previous);
 const initial=await import(pathToFileURL(path.join(first,'preferences.mjs')));
 const oldStore=require(path.join(first,'store.cjs'));
@@ -38,7 +43,8 @@ assert.ok(oldStore.directory().startsWith(root));
 initial.update(db,{size:52,custom:true,locked:true,x:.31,y:.73,show:true,opacity:87},0,bytes);
 db.close();
 if(process.platform==='win32'&&process.arch==='x64'&&!process.env.UNLOCKED)require(path.join(first,'desktop/window.cjs'));
-const second=install(newSource,'0.1.22');
+const second=install(newSource,current);
+assert.equal(treeHash(second),treeHash(path.join(newSource,'plugins/status-icon')));
 assert.ok(fs.existsSync(path.join(second,'questions.cjs')));
 const next=await import(pathToFileURL(path.join(second,'preferences.mjs')));
 const newStore=require(path.join(second,'store.cjs'));
@@ -57,4 +63,4 @@ next.update(db,{source:'custom'},revision+1);
 assert.equal(next.read(db).values.size,52);
 assert.equal(next.readImage(db),bytes);
 db.close();
-console.log('Installed '+previous+' and upgraded in place to 0.1.22. Photo, position, size, opacity, visibility and revision preserved.');
+console.log('Installed '+previous+' and upgraded in place to '+current+'. Photo, position, size, opacity, visibility and revision preserved.');

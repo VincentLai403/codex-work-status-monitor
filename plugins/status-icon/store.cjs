@@ -62,10 +62,19 @@ function handoff(id,time,turn,kind){
   }catch{/* A missing local display must not block a task. */}
   finally{box?.close()}
 }
-// PermissionRequest signals a request, not its decision. There is no separate
-// resolution hook in this host. Keep pending work separate from task counts.
+// PermissionRequest can also be delivered to the automatic reviewer.
+// Decisions belong to Codex. Only classify the indicator here.
 // Never persist arguments, tool results, permission contents or question text.
 const inputTool=/^(?:request_user_input|RequestUserInput|AskUserQuestion)$/i;
+const reviewKey=(session,turn)=>'review:'+session+':'+turn;
+function knownReviewer(value){
+  return value==='auto_review'||value==='user'?value:null;
+}
+const reviewerOf=e=>knownReviewer(e.approvals_reviewer??e.settings?.approvals_reviewer);
+// Remember identified automatic operations only for the lifetime of their
+// exact task. Duplicate completion events are possible, so don't consume
+// this marker with the first PostToolUse. All identifiers are already hashed.
+const autoOp=(session,actor,turn,op)=>'auto-op:'+session+':'+actor+':'+turn+':'+op;
 const opKey=e=>[e.tool_use_id,e.call_id,e.tool_call_id].find(id);
 function observe(db,e,name,session,turn,time){
   const tool=id(e.tool_name)?e.tool_name:'';
@@ -75,20 +84,37 @@ function observe(db,e,name,session,turn,time){
   if(!match)return false;
   const actor=match.actor, taskTurn=match.turn, kind=tool?hash(tool):'';
   const ref=opKey(e),op=ref?hash(ref):'';
+  // Permission review and direct input are separate. A real question
+  // remains visible even if command approvals go to the automatic reviewer.
+  const permission=name==='PermissionRequest'&&!inputTool.test(tool);
+  const reviewer=permission&&(reviewerOf(e)||(taskTurn&&actor==='main'&&get(db,reviewKey(session,taskTurn))));
+  if(reviewer==='auto_review'){
+    if(op){
+      put(db,autoOp(session,actor,taskTurn,op),1);
+      db.prepare("DELETE FROM waits WHERE session=? AND actor=? AND turn=? AND op=? AND kind LIKE 'pending:%'").run(session,actor,taskTurn,op);
+    }
+    return true;
+  }
   if(name==='PostToolUse'){
     // Match the exact operation when possible. Only fall back by tool name
     // if a counterpart lacks a call ID. Never drain another turn or session.
     const removed=op&&db.prepare('DELETE FROM waits WHERE session=? AND actor=? AND turn=? AND op=?').run(session,actor,taskTurn,op).changes;
     if(!removed){
-      const row=db.prepare("SELECT rowid FROM waits WHERE session=? AND actor=? AND turn=? AND (op LIKE 'anon:%' OR ?='') AND (kind=? OR kind='') ORDER BY kind=? DESC,t,rowid LIMIT 1")
-        .get(session,actor,taskTurn,op,kind,kind);
+      // A known automatic completion must not consume an unrelated manual
+      // request for the same tool, even if that request had no call ID.
+      if(op&&get(db,autoOp(session,actor,taskTurn,op)))return true;
+      const row=db.prepare("SELECT rowid FROM waits WHERE session=? AND actor=? AND turn=? AND (op LIKE 'anon:%' OR ?='') AND kind IN (?, '', ?, 'pending:', ?, 'manual:') ORDER BY kind IN (?,?,?) DESC,t,rowid LIMIT 1")
+        .get(session,actor,taskTurn,op,kind,'pending:'+kind,'manual:'+kind,kind,'pending:'+kind,'manual:'+kind);
       if(row)db.prepare('DELETE FROM waits WHERE rowid=?').run(row.rowid);
     }
   }else{
     // Some hosts omit the request ID on approvals. Count these independently.
     // A blocking input tool with the same ID is idempotent.
     const key=op||'anon:'+require('node:crypto').randomUUID();
-    db.prepare('INSERT OR IGNORE INTO waits VALUES(?,?,?,?,?,?)').run(session,actor,taskTurn,key,kind,time);
+    // The matching turn header may arrive a little later than the hook.
+    // Mark only unclassified permission waits for reconciliation.
+    const category=permission?(reviewer==='user'?'manual:':'pending:')+kind:kind;
+    db.prepare('INSERT OR IGNORE INTO waits VALUES(?,?,?,?,?,?)').run(session,actor,taskTurn,key,category,time);
   }
   return true;
 }
@@ -96,6 +122,8 @@ function observe(db,e,name,session,turn,time){
 function reconcile(db,time){
   db.prepare('DELETE FROM tasks WHERE t<?').run(time-lease);
   db.exec("DELETE FROM meta WHERE k LIKE 'host:%' AND NOT EXISTS(SELECT 1 FROM tasks WHERE 'host:'||session||':'||actor=meta.k)");
+  db.exec("DELETE FROM meta WHERE k GLOB 'auto-op:*' AND NOT EXISTS(SELECT 1 FROM tasks WHERE meta.k GLOB ('auto-op:'||session||':'||actor||':'||turn||':*'))");
+  db.exec("DELETE FROM meta WHERE k LIKE 'review:%' AND NOT EXISTS(SELECT 1 FROM tasks WHERE actor='main' AND 'review:'||session||':'||turn=meta.k)");
   db.exec("DELETE FROM meta WHERE k LIKE 'signal:%' AND NOT EXISTS(SELECT 1 FROM tasks WHERE 'signal:'||session=meta.k)");
   db.exec("DELETE FROM waits WHERE NOT EXISTS(SELECT 1 FROM tasks t WHERE t.session=waits.session AND t.actor=waits.actor AND t.turn=waits.turn)");
   rememberActive(db,time);
@@ -191,6 +219,11 @@ function record(e, time=Date.now(),resolveHost=taskHost) {
         db.prepare('INSERT OR REPLACE INTO tasks VALUES(?,?,?,?)').run(session,actor,turn,time);
         bindHost(db,session,actor,owner);
         if(details){
+          if(turn){
+            const review=reviewKey(session,turn),value=reviewerOf(e);
+            if(value)put(db,review,value);
+            else db.prepare('DELETE FROM meta WHERE k=?').run(review);
+          }
           const raw=JSON.stringify(details);
           if(details.level<0&&get(db,'lastKnownLevel')==null){
             // Carry over a valid pre-upgrade level even if the first new task is anonymous.
@@ -265,17 +298,35 @@ function effortRetry(db,box,lookup=signals.readLevel){
 }
 // A turn context is authoritative for this exact run. A composer selection
 // alone can target the next run and must not recolor active work.
-function applyTurnLevel(db,session,start,turn,level,now){
-  if(!turn||!signals.valid(level)||start<now-lease||start>now+10000)return;
+function applyTurnLevel(db,session,start,turn,level,now,context={}){
+  const valid=signals.valid(level),hasSpeed=typeof context.fast==='boolean';
+  const reviewer=knownReviewer(context.reviewer);
+  if(!turn||(!valid&&!hasSpeed&&!reviewer)||start<now-lease||start>now+10000)return;
   return transaction(db,()=>{
     const row=db.prepare("SELECT m.v FROM tasks t JOIN meta m ON m.k='signal:'||t.session WHERE t.session=? AND t.actor='main' AND t.t=? AND t.turn=?").get(session,start,turn);
     if(!row)return;
+    if(reviewer){
+      const key=reviewKey(session,turn);
+      if(get(db,key)!==reviewer)put(db,key,reviewer);
+      if(reviewer==='auto_review'){
+        // Do not touch explicit user requests, input tools, children or
+        // other sessions. Old releases stored anonymous Bash without a tag.
+        const pending=db.prepare("SELECT op FROM waits WHERE session=? AND actor='main' AND turn=? AND kind LIKE 'pending:%' AND op NOT LIKE 'anon:%'").all(session,turn);
+        for(const {op} of pending)put(db,autoOp(session,'main',turn,op),1);
+        db.prepare("DELETE FROM waits WHERE session=? AND actor='main' AND turn=? AND (kind LIKE 'pending:%' OR (op LIKE 'anon:%' AND kind=?))")
+          .run(session,turn,hash('Bash'));
+      }
+    }
     const signal=JSON.parse(row.v);
-    if(signal.level===level&&signal.levelSource==='turn')return;
-    const raw=JSON.stringify({...signal,level,levelSource:'turn'});
+    if(valid){signal.level=level;signal.levelSource='turn'}
+    if(hasSpeed&&(context.live||signal.fastSource!=='event')){
+      signal.fast=context.fast;signal.fastSource='thread';
+    }
+    const raw=JSON.stringify(signal);
+    if(raw===row.v)return;
     put(db,'signal:'+session,raw);
     if(signals.active(db,now,lease)?.session===session){
-      put(db,'lastKnownLevel',level);
+      if(valid)put(db,'lastKnownLevel',level);
       put(db,'lastSignal',raw);
     }
   });

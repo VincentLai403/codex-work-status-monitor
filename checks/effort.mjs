@@ -1,5 +1,5 @@
 // Windows integration: real hook processes, one invisible desktop instance, synthetic local data.
-import {mkdtempSync} from 'node:fs'
+import {mkdtempSync,mkdirSync,writeFileSync,appendFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -15,7 +15,7 @@ const req=createRequire(resolve(src,'server.mjs')),api=req('./desktop/window.cjs
 const signals=req('./signals.cjs'),render=req('./desktop/composite.cjs'),db=io.connect()
 const {update}=await import(pathToFileURL(resolve(src,'preferences.mjs')))
 const real=api.create, painter=render.painter, sample=signals.readLevel
-const reads=[],idleReads=[],colors=[]
+const reads=[],idleReads=[],colors=[],lights=[]
 let selectedLevel=5
 req('./desktop/skip.cjs').picker=()=>({
  read(cb){idleReads.push(Date.now());cb(selectedLevel);return true},
@@ -32,6 +32,8 @@ signals.readLevel=id=>{reads.push(Date.now());return sample(id)}
 render.painter=()=>{
  const original=painter()
  return (...a)=>{
+    const lit=render.indicators(a[1],a[2])[0]
+    if(lights.at(-1)!==lit)lights.push(lit)
     const result=original(...a),g=a[3],i=4*(g.barY*g.width+Math.round(g.center))
     const rgb=Array.from([2,1,0],n=>result.bitmap[i+n]).join(',')
     if(colors.at(-1)!==rgb)colors.push(rgb)
@@ -129,6 +131,46 @@ try{
  assert.equal(reads.length,3,'only unresolved working turns may read thread metadata')
  assert(!JSON.stringify(db.prepare('select * from meta').all()).includes(sid))
  assert(!JSON.stringify(db.prepare('select * from tasks').all()).includes(sid))
+ // Real Windows hooks, display owner, model fallback and a per-thread override.
+ host.exec("alter table threads add column rollout_path")
+ const dir=resolve(home,'sessions'),file=resolve(dir,'demo-'+sid+'.jsonl')
+ mkdirSync(dir)
+ host.prepare("update threads set rollout_path=?,model='demo' where id=?").run(file,sid)
+ const localDb=new DatabaseSync(resolve(home,'.codex-global-state.sqlite'))
+ localDb.exec("create table settings(key,value)")
+ localDb.prepare("insert into settings values(?,?)").run('composer-speed-by-model-v1',JSON.stringify({[JSON.stringify([0,0,0,0,'local',0,'demo'])]:'default'}))
+ localDb.close()
+ const line=(type,payload)=>JSON.stringify({timestamp:new Date().toISOString(),type,payload})+'\n'
+ const setting=service_tier=>line('event_msg',{type:'thread_settings_applied',thread_id:sid,thread_settings:{service_tier}})
+ const header=(turn_id,approvals_reviewer)=>line('turn_context',{turn_id,effort:'ultra',approvals_reviewer})
+ const until=async fn=>{for(let i=0;i<50;i++){if(fn())return;await wait(35)}assert.ok(fn())}
+ update(db,{bolt:'auto'})
+ writeFileSync(file,setting('priority')+header('auto','auto_review'))
+ hook('UserPromptSubmit','auto')
+ hook('PermissionRequest','auto',{tool_name:'Bash'})
+ await until(()=>io.status(db).signal.fastSource==='thread'&&lights.at(-1)===true)
+ await wait(370)
+ assert.equal(io.status(db).waiting,false)
+ assert.equal(io.status(db).active,1)
+ appendFileSync(file,setting('default'))
+ await until(()=>io.status(db).signal.fast===false&&lights.at(-1)===false)
+ appendFileSync(file,setting('priority'))
+ await until(()=>io.status(db).signal.fast&&lights.at(-1)===true)
+ hook('PreToolUse','auto',{tool_name:'request_user_input',tool_use_id:'question'})
+ await until(()=>io.status(db).waiting)
+ hook('PostToolUse','auto',{tool_name:'request_user_input',tool_use_id:'question'})
+ await until(()=>!io.status(db).waiting)
+ hook('Stop','auto')
+ await until(()=>lights.at(-1)===false)
+ appendFileSync(file,header('manual','user'))
+ hook('UserPromptSubmit','manual')
+ hook('PermissionRequest','manual',{tool_name:'Bash'})
+ await until(()=>io.status(db).waiting)
+ hook('PostToolUse','manual',{tool_name:'Bash',tool_use_id:'finished'})
+ await until(()=>!io.status(db).waiting)
+ hook('Stop','manual')
+ assert.equal(io.status(db).active,0)
+ console.log('PASS Windows hooks, automatic review, real user approvals and native indicator on/off/on/idle')
  const monitor=api.liveChannel(api.windowName(io.directory()),'effort')
  try{assert.deepEqual(monitor.latest(),[])}finally{monitor.close()}
  console.log('PASS working retries (ms)',deltas,'idle picker (ms)',gaps,'blank chat, turn isolation, missing selection and automatic hiding')

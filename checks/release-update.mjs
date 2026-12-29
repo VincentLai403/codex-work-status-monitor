@@ -9,9 +9,13 @@ import {fileURLToPath} from 'node:url';
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
 import {once} from 'node:events';
-import {files} from '../plugins/status-icon/auth.mjs';
-const [bin,work,source,modules,variant='hot',python='python']=process.argv.slice(2);
-assert.ok(['hooks','panel','hot','transport','retry','chain'].includes(variant));
+import {files,compare,treeHash} from '../plugins/status-icon/auth.mjs';
+// actual: previous extracted market, modules, "actual", Python, candidate extracted market.
+// Only the disposable transport fixture and public test key differ from the packages.
+const [bin,work,source,modules,variant='hot',python='python',target]=process.argv.slice(2);
+const actual=variant==='actual';
+assert.equal(Boolean(target),actual,'Pass a candidate marketplace only for actual updates');
+assert.ok(['hooks','panel','hot','transport','retry','chain','actual'].includes(variant));
 assert.ok(bin&&work&&source&&modules,'Pass Codex, scratch folder, extracted Windows market and Playwright node_modules');
 const original=realpathSync(source);
 const exe=realpathSync(bin);
@@ -22,13 +26,31 @@ const dir=mkdtempSync(path.join(realpathSync(work),'github-update-'));
 const root=path.join(dir,'market'),publisher=path.join(dir,'test-publisher');
 const home=path.join(dir,'codex-isolated');
 fs.mkdirSync(home);
-for(const name of entries){
- const to=path.join(root,name);
- fs.mkdirSync(path.dirname(to),{recursive:true});
- if(name!=='plugins/status-icon/update-key.json')fs.copyFileSync(path.join(original,name),to,fs.constants.COPYFILE_EXCL);
+const pub='plugins/status-icon/update-key.json';
+function copyMarket(from,to){
+ for(const name of entries){
+   if(name===pub)continue;
+   const dest=path.join(to,name);
+   fs.mkdirSync(path.dirname(dest),{recursive:true});
+   fs.copyFileSync(path.join(from,name),dest,fs.constants.COPYFILE_EXCL);
+ }
 }
+copyMarket(original,root);
 const project=JSON.parse(readFileSync(path.join(root,'plugins/status-icon/plugin.json'),'utf8'));
-assert.equal(project.version,'0.1.22');
+const candidate=actual?realpathSync(target):original;
+const releaseVersion=JSON.parse(readFileSync(new URL('../plugins/status-icon/plugin.json',import.meta.url),'utf8')).version;
+assert.ok(compare(releaseVersion,'0.1.23')>=0);
+if(actual){
+ assert.deepEqual(files(candidate),entries);
+ for(const rel of ['plugin.json','.codex-plugin/plugin.json']){
+   assert.equal(JSON.parse(readFileSync(path.join(candidate,'plugins/status-icon',rel),'utf8')).version,releaseVersion);
+ }
+ assert.equal(treeHash(path.join(candidate,'plugins/status-icon')),treeHash(fileURLToPath(new URL('../plugins/status-icon',import.meta.url))));
+ for(const rel of ['update-key.json','mcp.json','.mcp.json','server.mjs']){
+   const name=path.join('plugins/status-icon',rel);
+   assert(readFileSync(path.join(candidate,name)).equals(readFileSync(path.join(original,name))),rel);
+ }
+}else assert.ok([releaseVersion,'0.1.22','0.1.23'].includes(project.version));
 assert.equal(JSON.parse(readFileSync(path.join(root,'plugins/status-icon/.codex-plugin/plugin.json'),'utf8')).version,project.version);
 const env={STATUS_ICON_NO_WINDOW:'1',CODEX_HOME:home,TEMP:dir,TMP:dir};
 const marketPath=path.join(root,'.agents/plugins/marketplace.json');
@@ -39,7 +61,13 @@ for(const key of ['PATH','SystemRoot','WINDIR','PATHEXT','COMSPEC','USERPROFILE'
 }
 const {chromium}=createRequire(import.meta.url)(path.join(realpathSync(modules),'playwright'));
 const old=project.version;
-let newer='0.1.23';
+const [major,minor,patch]=old.split('.').map(Number);
+// A public release may skip internal versions. Use the exact candidate
+// version when testing real files and keep the bad redirect distinct.
+if(actual)assert.ok(compare(releaseVersion,old)>0,'Pass an older Windows marketplace');
+let newer=actual?releaseVersion:[major,minor,patch+1].join('.');
+const wrongTag=newer.replace(/\d+$/,n=>String(Number(n)+1));
+const expectedColor=actual?'#b383ff':'#a481f7';
 const feed=path.join(dir,'remote-fixture');
 const pointer=path.join(feed,'latest.json');
 let zip=path.join(feed,'codex-status-monitor-'+newer+'-windows-x64.zip');
@@ -50,23 +78,24 @@ function run(file,args){
  const p=spawnSync(file,args,{cwd:dir,env,windowsHide:true,timeout:18000,encoding:'utf8'});
  assert.equal(p.status,0,p.stderr?.slice(-400));
 }
-fs.cpSync(root,publisher,{recursive:true,errorOnExist:true,force:false});
+copyMarket(candidate,publisher);
 fs.mkdirSync(path.dirname(signer));
 fs.copyFileSync(fileURLToPath(new URL('sign-release.mjs',import.meta.url)),signer);
 run(process.execPath,[signer,'init',keys]);
 const plugin=path.join(publisher,'plugins/status-icon');
-const pub='plugins/status-icon/update-key.json';
 assert.notEqual(readFileSync(path.join(publisher,pub),'utf8'),readFileSync(path.join(original,pub),'utf8'));
 fs.copyFileSync(path.join(publisher,pub),path.join(root,pub),fs.constants.COPYFILE_EXCL);
-for(const name of ['plugin.json','.codex-plugin/plugin.json']){
+if(!actual)for(const name of ['plugin.json','.codex-plugin/plugin.json']){
  const file=path.join(plugin,name);
  const manifest=JSON.parse(readFileSync(file,'utf8'));
  manifest.version=newer;
  fs.writeFileSync(file,JSON.stringify(manifest,null,2)+'\n');
 }
 const colors=path.join(plugin,'desktop/colour.cjs');
-fs.writeFileSync(colors,readFileSync(colors,'utf8').replace('#b383ff','#a481f7'));
+if(!actual)fs.writeFileSync(colors,readFileSync(colors,'utf8').replace('#b383ff',expectedColor));
 const layout=['hooks','panel','retry','chain'].includes(variant);
+const newView=layout||(actual&&['ui/panel.tpl','ui/style.css','ui/gif.js','ui/motion.js','ui/app.js','assets/icon.svg']
+ .some(rel=>!readFileSync(path.join(plugin,rel)).equals(readFileSync(path.join(original,'plugins/status-icon',rel)))));
 function revise(rel,old,value){
  const f=path.join(plugin,rel),data=readFileSync(f,'utf8');
  assert(data.includes(old),rel);
@@ -100,14 +129,14 @@ const remote=createServer((req,res)=>{
    checks++;
    if(mode==='foreign')return redirect('https://example.invalid/unsigned.json');
    if(mode==='offline'){res.writeHead(503);res.end();return}
-   if(mode==='wrongTag')return redirect('https://github.com'+base+'download/v0.1.24/latest.json');
+   if(mode==='wrongTag')return redirect('https://github.com'+base+'download/v'+wrongTag+'/latest.json');
    return redirect('https://github.com'+published+'latest.json');
  }
  if(route==='/github.com'+published+path.basename(zip)){
    packages++;
    return redirect('https://release-assets.githubusercontent.com/hosted/package.zip?temporary=1');
  }
- if(route==='/github.com'+published+'latest.json'||route==='/github.com'+base+'download/v0.1.24/latest.json'){
+ if(route==='/github.com'+published+'latest.json'||route==='/github.com'+base+'download/v'+wrongTag+'/latest.json'){
    return redirect('https://release-assets.githubusercontent.com/hosted/latest.json?temporary=1');
  }
  if(route==='/release-assets.githubusercontent.com/hosted/latest.json'&&fs.existsSync(pointer)){
@@ -152,7 +181,7 @@ const pack=[
 run(python,['-B','-X','utf8','-c',pack,publisher,fixture,...entries]);
 run(process.execPath,[signer,'sign',keys,fixture,feed]);
 // The simulated release server and independent desktop consumer share no source directory.
-if(variant==='hot'){
+if(variant==='hot'||actual){
  const {DatabaseSync}=await import('node:sqlite');
  const db=new DatabaseSync(':memory:');
  db.exec('CREATE TABLE meta(k TEXT PRIMARY KEY,v TEXT)');
@@ -254,7 +283,15 @@ try{
  const settings=async()=>JSON.stringify((await invoke('status_snapshot')).values);
  const baseline=await settings();
  const fixtureState=()=>JSON.parse(readFileSync(path.join(root,'plugins/status-icon/plugin.json'),'utf8')).version;
- const unchanged=async()=>{assert.equal(present(),old);assert.equal(fixtureState(),old);assert.equal(await settings(),baseline)};
+ const originalTree=treeHash(path.join(root,'plugins/status-icon'));
+ const verifyTree=(version,expected)=>{
+   assert.equal(treeHash(path.join(root,'plugins/status-icon')),expected);
+   assert.equal(treeHash(path.join(home,'plugins/cache/gpt-status-local/status-icon',version)),expected);
+ };
+ const unchanged=async()=>{
+   assert.equal(present(),old);assert.equal(fixtureState(),old);assert.equal(await settings(),baseline);
+   verifyTree(old,originalTree);
+ };
  const upgrade=id=>invoke('install_update',{id});
  assert.equal((await upgrade('a'.repeat(40))).state,'stale');
  assert((await call(view,'install_update',{id:allowedNow.id,url:'https://example.invalid'})).isError);
@@ -410,7 +447,12 @@ try{
  await sleep(1800);
  assert.equal(child.pid,first);
  const stillSame=await originalDocument.evaluate(el=>el===document.getElementById('knot-complete-study')&&el.isConnected);
- assert.equal(stillSame,!layout);
+ assert.equal(stillSame,!newView);
+ verifyTree(newer,treeHash(plugin));
+ if(actual){
+   assert.equal(refreshes,newView?1:0);
+   console.log('PASS candidate',old,'to',newer,'with actual plugin files, original settings and verified cache.');
+ }
  assert.equal(handshakes,1);
  assert.equal(await frame.locator('#knot-complete-study').getAttribute('data-runtime'),newer);
  if(layout){
@@ -422,14 +464,14 @@ try{
    assert.equal(packages,3);assert.equal(installClicks,3);assert.equal(handshakes,1);
    console.log('PASS verified new markup, style, click handler and release status in the original host frame.');
  }
- assert.equal(await swatch(),'#a481f7');
+ assert.equal(await swatch(),expectedColor);
  const after=(await invoke('status_snapshot')).runtime;
- assert.equal(packages,3);assert.equal(after.version,newer);assert.equal(after.palette[3],'#a481f7');
+ assert.equal(packages,3);assert.equal(after.version,newer);assert.equal(after.palette[3],expectedColor);
  assert.equal(readFileSync(marker,'utf8').trim(),raw.trim());
- console.log('PASS same open document and runtime palette changed',before.palette[3],'to',after.palette[3],'without host reload');
+ console.log('PASS original host frame and runtime palette',before.palette[3],'to',after.palette[3],'without host reload');
  for(const session of targets){
    const reading=(await call(session,'status_snapshot')).structuredContent.runtime;
-   assert.equal(reading.version,newer);assert.equal(reading.palette[3],'#a481f7');
+   assert.equal(reading.version,newer);assert.equal(reading.palette[3],expectedColor);
  }
  for(const target of targets)assert.equal(await hostVersion(target),newer);
  assert.equal(await settings(),baseline);
@@ -450,11 +492,11 @@ try{
    assert(snapshots-count<=6,'duplicate listeners');
    frame=await open(true);await state('updated');
    assert.equal(await frame.locator('#release-probe').textContent(),'新版');
-   assert.equal(await swatch(),'#a481f7');
+   assert.equal(await swatch(),expectedColor);
    assert.equal(handshakes,2);assert.equal(installClicks,3);assert.equal(packages,3);
    console.log('PASS stale panel refreshed in place after a cold open. No additional install.');
  }
- if(variant!=='chain'){frame=await open();await state('current');assert.equal(await swatch(),'#a481f7')}
+ if(variant!=='chain'){frame=await open();await state('current');assert.equal(await swatch(),expectedColor)}
  assert(!errors.length,errors[0]);
 
  console.log('PASS live switch refreshed both contexts, no extra install, all nine hooks untouched and untrusted');
@@ -463,7 +505,7 @@ try{
    // Reloading cached initial markup is tested separately. A release can skip patches.
    const inits=handshakes;
    const previous=newer;
-   newer='0.2.0';
+   newer=[major,minor+1,0].join('.');
    published=base+'download/v'+newer+'/';
    zip=path.join(feed,'codex-status-monitor-'+newer+'-windows-x64.zip');
    for(const rel of ['plugin.json','.codex-plugin/plugin.json'])revise(rel,previous,newer);
