@@ -62,7 +62,7 @@ function textMask(text,k){
  }
 }
 function layout(v,n,maxWidth){
- const text=Array.from(String(v.noticeText||'').trim()).slice(0,16).join('')||defaultText;
+ const text=message(v);
  const icon=v.noticeIcon!==false;
  let k=clamp(n/100,.25,6),mask,width;
  for(let i=0;i<3;i++){
@@ -115,6 +115,10 @@ function render(layout,v,tone,clock,phase){
    bitmap[i+3]=round(255*(base+foreground));
  }
  return {bitmap,width:w,height:h};
+}
+function message(v){
+ const text=Array.from(String(v.noticeText||'').trim()).slice(0,16).join('')||defaultText;
+ return v.language==='en'&&text===defaultText?'Input needed':text;
 }
 function renderNotice(v,status,n,clock=0,phase=null){
  return render(layout(v,n,2100),v,toneFor(v,status),clock,phase);
@@ -171,7 +175,7 @@ function createNotice(api,title,canAnimate=clientAnimation){
      reassert=clock+1800;
    }
    const maxWidth=min(2100,bounds.right-bounds.left);
-   const sizeKey=[g.n,maxWidth,v.noticeIcon,v.noticeText].join('/');
+   const sizeKey=[g.n,maxWidth,v.noticeIcon,message(v)].join('/');
    if(sizeKey!==layoutKey){box=layout(v,g.n,maxWidth);layoutKey=sizeKey;image=null}
    const tone=toneFor(v,status),key=[v.noticeMat,v.noticeAlpha,tone].join('/');
    const repaint=!image||key!==styleKey||(!tone&&clock-lastFrame>=31);

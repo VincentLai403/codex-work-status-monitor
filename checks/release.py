@@ -49,7 +49,7 @@ legal=['LICENSE','ARTWORK.md']
 for name in legal:
     assert (root/name).read_bytes()==(plugin/name).read_bytes(),name
 docs=['README.md','CHANGELOG.md','docs/USAGE.md','docs/DEVELOPMENT.md','docs/demo.gif']
-tests="""cadence.mjs demo.mjs effort.mjs first-install.mjs gif-fixture.mjs native.mjs notice.mjs
+tests="""cadence.mjs demo.mjs effort.mjs first-download.py first-install.mjs gif-fixture.mjs native.mjs notice.mjs
 questions.mjs release.py sign-release.mjs release-update.mjs sprites.mjs ui.mjs upgrade-install.mjs upgrade.mjs verify.mjs wait.mjs""".split()
 market=legal+docs+['.agents/plugins/marketplace.json']+['plugins/status-icon/'+n for n in items]
 source=market+['.gitignore','.gitattributes']+['checks/'+n for n in tests]

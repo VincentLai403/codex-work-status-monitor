@@ -38,7 +38,7 @@ const chunkInfo=object({id:{type:'string',pattern:'^[0-9a-f]{24}$'},offset:{type
 const tools=[
   entry(0,'open_status_icon','global'),entry(1,'status_icon_tab','thread'),
   {name:'status_snapshot',title:'读取任务状态',description:'查看已接入的本机任务数量和图标设置。',inputSchema:object({includeImage:{type:'boolean'},imageOffset:{type:'integer',minimum:0,maximum:MAX_IMAGE}}),annotations:annotations(),_meta:app},
-  {name:'save_appearance',title:'保存图标外观',description:'仅保存此插件的图标动效和显示偏好。',inputSchema:object({set:patch(properties),preview:{type:'boolean'},position:{type:'boolean'},part:chunkInfo,pixels:{anyOf:[{type:'string',minLength:1,maxLength:PART},{type:'null'}]},revision:{type:'integer',minimum:0}},['set','revision']),annotations:annotations(false),_meta:app},
+  {name:'save_appearance',title:'保存图标外观',description:'保存本插件的图标动效、显示和语言偏好。兼容旧面板协议，已停用的 bloom 选项用 0.4 表示中文、1.6 表示英文。',inputSchema:object({set:patch(properties),preview:{type:'boolean'},position:{type:'boolean'},part:chunkInfo,pixels:{anyOf:[{type:'string',minLength:1,maxLength:PART},{type:'null'}]},revision:{type:'integer',minimum:0}},['set','revision']),annotations:annotations(false),_meta:app},
   {name:'settings_read',title:'图标设置',description:'读取基础显示选项。',inputSchema:empty,outputSchema:object({schema:{type:'object'},values:{type:'object'},layout:{type:'array',items:{type:'object'}}},['schema','values']),annotations:annotations(),_meta:app},
   {name:'settings_update',title:'更新图标设置',description:'修改显示开关、大小或不透明度。',inputSchema:object({set:patch(basic)},['set']),outputSchema:object({values:{type:'object'}},['values']),annotations:annotations(false),_meta:app},
   {name:'open_hook_review',title:'打开本插件的钩子审核入口',description:'仅在用户点击时请求打开工作状态监视的 Codex 详情页。不会更改权限。',inputSchema:empty,annotations:{...annotations(false),idempotentHint:false},_meta:app},
@@ -116,7 +116,7 @@ function call(params,prepare) {
      return result;
    }
    if(which===3){
-     if(!Number.isSafeInteger(args.revision)||args.revision<0||!valid(args.set))return bad();
+     if(!Number.isSafeInteger(args.revision)||args.revision<0||!valid(args.set,properties))return bad();
      if(args.preview!==undefined){
        if(args.preview!==true||args.part!==undefined||args.position!==undefined||args.pixels!==undefined||!valid(args.set,liveFields))return bad();
        const ok=previewAppearance(args.revision,args.set);
@@ -131,7 +131,14 @@ function call(params,prepare) {
        pixels=appendPart(args.part,pixels,args.revision);
        if(!pixels)return data({received:upload.received});
      }
-     const result=update(db,args.set,args.revision,pixels,args.position);
+     // The 0.1.20 host pins its input schemas. Reuse the retired bloom control
+     // on the panel-only wire, never its stored value. Preserve old motion edits.
+     let patch=args.set;
+     if((patch.bloom===0.4||patch.bloom===1.6)&&patch.gptMode!=='bloom'){
+       const {bloom,...appearance}=patch;
+       patch={...appearance,language:bloom===1.6?'en':'zh'};
+     }
+     const result=update(db,patch,args.revision,pixels,args.position);
      if(!result.conflict)previewAppearance(result.revision,null);
      return data(result);
    }

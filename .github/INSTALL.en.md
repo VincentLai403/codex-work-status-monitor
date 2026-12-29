@@ -28,7 +28,7 @@ Codex needs permission to reach GitHub and work with local files. If a folder wi
 
 ## Install manually
 
-1. [Download the Windows x64 first-time installation ZIP](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.20/codex-status-monitor-0.1.20-windows-x64-setup.zip). [Verify the download](#verify-the-download) before extracting it.
+1. [Download the Windows x64 first-time installation ZIP](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/codex-status-monitor-0.1.21-windows-x64-setup.zip). [Verify the download](#verify-the-download) before extracting it.
 2. Extract the ZIP to a location you can write to and keep. Open **工作状态监视**. If your extraction tool created another outer folder, go one level deeper. Copy the full path of the folder containing `.agents`, `docs`, `plugins`, and `README.md`.
 3. Open **Plugins → Add → Add plugin marketplace** in Codex. Fill in the fields below and select **Add marketplace**.
 4. Under **工作状态 · 本地插件**, find **工作状态监视** and click **Install**. Keep the extracted folder in place for future updates.
@@ -43,10 +43,10 @@ This ZIP contains a local marketplace. Select its root folder. Do not select the
 
 ## Verify the download
 
-Download [SHA256SUMS.txt](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.20/SHA256SUMS.txt) from the same release. In PowerShell, open the folder containing the downloaded ZIP and run this command.
+Download [SHA256SUMS.txt](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/SHA256SUMS.txt) from the same release. In PowerShell, open the folder containing the downloaded ZIP and run this command.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.20-windows-x64-setup.zip"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.21-windows-x64-setup.zip"
 ```
 
 Compare the hash with the line for **the exact same filename** in `SHA256SUMS.txt`. Uppercase and lowercase letters are equivalent. If they differ, stop and download the correct files from this project's release page.
@@ -66,7 +66,9 @@ After extraction, use the folder at the top of this tree as **Source**.
 └── LICENSE
 ```
 
-**Why are there two Windows ZIPs?** The `-setup.zip` archive includes the outer folder for first-time installation. The updater uses the signed package without `-setup`. Both contain the same plugin files. The README inside the ZIP may show the updater's filename. Use the command above for your first download.
+**Why are there two Windows ZIPs?** The `-setup.zip` archive includes the outer folder for first-time installation. The updater uses the signed package without `-setup`. Both contain the same plugin files. Compare the checksum for the ZIP you actually downloaded.
+
+**Switch languages in the plugin.** Open the panel and select **English** next to **关闭 / 开启** (Off / On) at the top. Choose **中文** to switch back. The change takes effect immediately and is saved on this computer. Default alerts follow your language. Your own alert text stays as you wrote it.
 
 ## Review the nine hooks
 

@@ -1,5 +1,5 @@
 // Exercise the installed old and new plugins in one disposable, isolated Codex home.
-// Arguments: Codex executable, test directory, old 0.1.14/15/16/17/18/19 marketplace, new marketplace.
+// Arguments: Codex executable, test directory, old 0.1.14/15/16/17/18/19/20 marketplace, new marketplace.
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -28,7 +28,7 @@ function install(source,version) {
 }
 const require=createRequire(import.meta.url);
 const previous=JSON.parse(fs.readFileSync(path.join(oldSource,'plugins/status-icon/.codex-plugin/plugin.json'))).version;
-assert.ok(['0.1.14','0.1.15','0.1.16','0.1.17','0.1.18','0.1.19'].includes(previous));
+assert.ok(['0.1.14','0.1.15','0.1.16','0.1.17','0.1.18','0.1.19','0.1.20'].includes(previous));
 const first=install(oldSource,previous);
 const initial=await import(pathToFileURL(path.join(first,'preferences.mjs')));
 const oldStore=require(path.join(first,'store.cjs'));
@@ -38,7 +38,7 @@ assert.ok(oldStore.directory().startsWith(root));
 initial.update(db,{size:52,custom:true,locked:true,x:.31,y:.73,show:true,opacity:87},0,bytes);
 db.close();
 if(process.platform==='win32'&&process.arch==='x64'&&!process.env.UNLOCKED)require(path.join(first,'desktop/window.cjs'));
-const second=install(newSource,'0.1.20');
+const second=install(newSource,'0.1.21');
 assert.ok(fs.existsSync(path.join(second,'questions.cjs')));
 const next=await import(pathToFileURL(path.join(second,'preferences.mjs')));
 const newStore=require(path.join(second,'store.cjs'));
@@ -57,4 +57,4 @@ next.update(db,{source:'custom'},revision+1);
 assert.equal(next.read(db).values.size,52);
 assert.equal(next.readImage(db),bytes);
 db.close();
-console.log('Installed '+previous+' and upgraded in place to 0.1.20. Photo, position, size, opacity, visibility and revision preserved.');
+console.log('Installed '+previous+' and upgraded in place to 0.1.21. Photo, position, size, opacity, visibility and revision preserved.');

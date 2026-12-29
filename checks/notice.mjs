@@ -19,6 +19,11 @@ assert(Math.abs(a.width-127)<6&&Math.abs(a.width*1.61-b.width)<6)
 assert.equal(a.bitmap[3],0)
 assert(a.bitmap[4*(19+12*a.width)]<110)
 assert(a.bitmap[4*(15+16*a.width)]>240)
+// Match the default alert to the interface language, never translate custom text.
+assert.deepEqual(render({language:'en'}),render({noticeText:'Input needed'}))
+assert.notDeepEqual(render({language:'en'}),a)
+assert.deepEqual(render({language:'en',noticeText:'轮到我了'}),render({noticeText:'轮到我了'}))
+assert.deepEqual(render({language:'en',noticeText:'Update available'}),render({noticeText:'Update available'}))
 const plain=render({noticeIcon:false})
 assert.equal(plain.width,a.width-17)
 let left=plain.width,right=0,letters=0

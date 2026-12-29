@@ -1,6 +1,6 @@
 # 工作状态监视 · Codex Status Monitor
 
-**原作者 VinCL**　·　Windows x64　·　Codex 本地插件　·　v0.1.20 Beta
+**原作者 VinCL**　·　Windows x64　·　Codex 本地插件　·　v0.1.21 Beta
 
 **Codex 开工，小柴敲键盘。** 🐾 你安心写文档、剪视频，偶尔瞄一眼桌面，就知道它还在忙，还是已经趴在键盘上打盹。轮到你确认时，它会在头顶举起一块小牌子。
 
@@ -12,9 +12,11 @@
 
 **目前仅提供 Windows x64 版，Mac 版即将推出。**
 
-**[下载 Windows x64 首次安装包](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.20/codex-status-monitor-0.1.20-windows-x64-setup.zip)**　·　[让 Codex 帮我安装](INSTALL.md#让-codex-帮我安装)　·　[手动安装](INSTALL.md#自己手动安装)　·　[版本说明](https://github.com/VincentLai403/codex-work-status-monitor/releases/tag/v0.1.20)　·　[使用指南](../docs/USAGE.md)
+**[下载 Windows x64 首次安装包](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/codex-status-monitor-0.1.21-windows-x64-setup.zip)**　·　[让 Codex 帮我安装](INSTALL.md#让-codex-帮我安装)　·　[手动安装](INSTALL.md#自己手动安装)　·　[版本说明](https://github.com/VincentLai403/codex-work-status-monitor/releases/tag/v0.1.21)　·　[使用指南](../docs/USAGE.md)
 
 [![中文（当前）](images/lang-zh-on.svg)](README.md "中文") [![English](images/lang-en.svg)](README.en.md "English")
+
+**🌐 插件也能切换语言。** 在面板顶部「关闭 / 开启」旁点 **English**，界面立即切换。点 **中文** 就能切回来。插件会在这台电脑上记住你的选择。默认提醒随语言切换，自己填写的提醒文字保持原样。
 
 ## 看懂小柴的信号
 
@@ -76,12 +78,12 @@ https://github.com/VincentLai403/codex-work-status-monitor
 
 ### 自己手动安装
 
-1. **[下载首次安装包](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.20/codex-status-monitor-0.1.20-windows-x64-setup.zip)**，文件名以 `-windows-x64-setup.zip` 结尾。按[安装与校验说明](INSTALL.md#核对首次安装包)核对文件后，解压到可写、准备长期保留的位置。压缩包内自带一个 **工作状态监视** 文件夹。
+1. **[下载首次安装包](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/codex-status-monitor-0.1.21-windows-x64-setup.zip)**，文件名以 `-windows-x64-setup.zip` 结尾。按[安装与校验说明](INSTALL.md#核对首次安装包)核对文件后，解压到可写、准备长期保留的位置。压缩包内自带一个 **工作状态监视** 文件夹。
 2. **复制文件夹路径。** 打开「工作状态监视」，确认 `.agents`、`docs`、`plugins` 和 `README.md` 在同一层，点资源管理器地址栏复制完整路径。解压软件多套了一层时，选里面的「工作状态监视」。
 3. **添加插件市场。** 打开 Codex 的「插件 → 添加 → 添加插件市场」。在「来源」粘贴刚才的文件夹路径，「Git 引用」和「稀疏路径」都留空，然后点「添加市场」。此处请选择解压后的目录，不能填 ZIP 路径。
 4. **安装插件。** 在「工作状态 · 本地插件」中找到「工作状态监视」，点「安装」。请保留解压出来的文件夹，后续更新还会用到它。
 
-**先试一下。** 打开面板，在左侧「状态模拟」里切换空闲和工作。左边只影响预览，右边的外观设置会同步到桌面。
+**先试一下。** 打开面板，在左侧「状态模拟」里切换空闲和工作。模拟开关只影响预览，右边的外观设置会同步到桌面。
 
 ![插件设置面板，左侧模拟工作和确认提醒，右侧可调大小、动画和提醒外观](images/panel.png)
 
@@ -103,7 +105,7 @@ https://github.com/VincentLai403/codex-work-status-monitor
 
 ![模拟发现后续版本，插件标题右侧显示立即更新按钮](images/update.png)
 
-*图中的 0.1.21 仅用于演示更新入口，本次提供的是 0.1.20。*
+*图中的 0.1.22 是模拟的下一版，仅用于演示更新入口。*
 
 插件核验签名和文件后备份旧版，再安装并刷新原面板。若出现「刷新面板」，点击重试。已保存的图片、位置和偏好会保留。钩子变更时，请自行重新审核。遇到不兼容的包会保留原版。详见[更新、校验与故障处理](../docs/USAGE.md#从-github-更新)。
 

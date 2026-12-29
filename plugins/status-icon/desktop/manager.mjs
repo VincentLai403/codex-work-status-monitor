@@ -137,7 +137,7 @@ function run(){
        if(status.waiting)lastUpdate=false;
        else if(updateNotice)lastUpdate=true;
        const reminder=lastUpdate?{
-         ...v,noticeIcon:false,noticeText:'有新版，打开面板更新',noticeSync:false,
+         ...v,noticeIcon:false,noticeText:v.language==='en'?'Update available':'有新版，打开面板更新',noticeSync:false,
          noticeMat:'solid',noticeTone:-1,noticeColor:'#097967',noticeAlpha:100
        }:v;
        const display=updateNotice&&!status.waiting?{...status,waiting:true}:status;

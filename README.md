@@ -1,6 +1,6 @@
 # 工作状态监视 · Codex Status Monitor
 
-**原作者 VinCL**　·　0.1.20 Beta　·　Windows x64　·　[代码许可](LICENSE)　·　[柴犬素材授权](ARTWORK.md)
+**原作者 VinCL**　·　0.1.21 Beta　·　Windows x64　·　[代码许可](LICENSE)　·　[柴犬素材授权](ARTWORK.md)
 
 **代码按 MIT 开源。柴犬形象仅授权用于《工作状态监视》本身。** 在其他项目复用代码时，请换成自己的形象，或另行取得素材授权。
 
@@ -16,17 +16,23 @@
 
 **审核按钮显示「待核实」？** 本版兼容 Codex 从本地副本启动的情况。若未跳转，打开「插件 → 工作状态监视 → 钩子」核对，再回面板点「刷新连接」。
 
+## 中文 / English
+
+点面板顶部「关闭 / 开启」旁的 **English** 或 **中文** 即可切换语言。插件记住你的选择，不改动自定义提醒文字。
+
+Select **English** next to **关闭 / 开启** at the top of the panel. Select **中文** to switch back. The plugin remembers your choice. [English guide](https://github.com/VincentLai403/codex-work-status-monitor/blob/v0.1.21/.github/README.en.md) · [Installation and verification](https://github.com/VincentLai403/codex-work-status-monitor/blob/v0.1.21/.github/INSTALL.en.md)
+
 ## 第一次安装
 
 1. 在 Windows x64 上准备支持本地插件的 Codex 和 [Node.js](https://nodejs.org/) 24。用终端运行 `node --version` 确认可用。桌面图标需要 Windows x64，其他平台仅提供面板，未做完整兼容验证。
-2. 在项目的 [Releases](https://github.com/VincentLai403/codex-work-status-monitor/releases) 页面找到这个版本，下载本地安装包 `codex-status-monitor-0.1.20-windows-x64.zip`。完整解压到准备长期保留的文件夹。选择同时含有 `.agents`、`plugins` 和本说明的文件夹。要在面板内安装以后的更新，请使用专用的 Windows 安装包。源码目录含开发文件，需要手动升级。
-3. 在 Codex 打开「插件 → 添加插件市场」，把上一步目录的完整路径填入「来源」。Git 分支留空。在「工作状态 · 本地插件」下找到「工作状态监视」，核对来源后安装。
+2. 在项目的 [Releases](https://github.com/VincentLai403/codex-work-status-monitor/releases) 页面找到这个版本，下载本地安装包 `codex-status-monitor-0.1.21-windows-x64-setup.zip`。完整解压到可写、准备长期保留的位置。打开解压出来的「工作状态监视」文件夹。选择同时含有 `.agents`、`plugins` 和本说明的文件夹。要在面板内安装以后的更新，请使用专用的 Windows 安装包。源码目录含开发文件，需要手动升级。
+3. 在 Codex 打开「插件 → 添加 → 添加插件市场」，把上一步目录的完整路径填入「来源」。「Git 引用」和「稀疏路径」留空。在「工作状态 · 本地插件」下找到「工作状态监视」，核对来源后安装。
 4. 打开插件面板，先在「状态模拟」中切换空闲和工作。**模拟只改变预览。** 右侧外观设置会同步到桌面。新安装默认使用键盘柴犬，可以直接拖动。
 
 如需校验下载文件，在下载目录打开 PowerShell，运行下面的命令，将结果与发布页所附 `SHA256SUMS.txt` 中对应文件的一行核对。若不一致，请停止安装。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.20-windows-x64.zip"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.21-windows-x64-setup.zip"
 ```
 
 ## 让柴犬跟着真实任务动起来

@@ -7,7 +7,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {detailLink,reviewState} from '../plugins/status-icon/review.mjs';
 import store from '../plugins/status-icon/store.cjs';
-import {valid,read,update} from '../plugins/status-icon/preferences.mjs';
+import {valid,read,update,nativeSettings} from '../plugins/status-icon/preferences.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const src=path.join(root,'plugins','status-icon');
 const load=p=>JSON.parse(fs.readFileSync(path.join(src,p),'utf8'));
@@ -261,4 +261,29 @@ test('animated desktop glyph maintains valid premultiplied pixels over the whole
      }
    }
  }
+});
+
+test('language persists without changing images, user text, host hooks or the rollback schema',t=>{
+ fixture(t);
+ const db=store.connect();
+ try{
+   assert.equal(read(db).values.language,'zh');
+   assert(!valid({language:'fr'}));
+   assert(!valid({language:null}));
+   assert(!valid({language:'English'}));
+   const bytes=Buffer.alloc(96*96*4,120).toString('base64');
+   const first=update(db,{source:'custom',x:.2,y:.6,opacity:88,locked:true,noticeText:'留给我 🐾'},0,bytes);
+   const legacy=store.get(db,'preferences');
+   assert(!Object.hasOwn(JSON.parse(legacy).values,'language'));
+   assert.equal(update(db,{language:'en'},0).conflict,true);
+   assert.equal(read(db).values.language,'zh');
+   const english=update(db,{language:'en'},first.revision);
+   assert.deepEqual(english.values,{...first.values,language:'en'});
+   assert.equal(nativeSettings(db).schema.properties.show.title,'Show icon');
+   assert.deepEqual(JSON.parse(store.get(db,'preferences')).values,JSON.parse(legacy).values);
+   assert.equal(store.get(db,'pixels96'),bytes);
+   assert.throws(()=>update(db,{language:'zh'},english.revision,'invalid'));
+   assert.equal(read(db).values.language,'en');
+   assert.deepEqual(update(db,{language:'zh'},english.revision).values,first.values);
+ }finally{db.close()}
 });

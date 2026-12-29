@@ -28,7 +28,7 @@ https://github.com/VincentLai403/codex-work-status-monitor
 
 ### 自己手动安装
 
-1. **[下载首次安装包](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.20/codex-status-monitor-0.1.20-windows-x64-setup.zip)**，文件名以 `-windows-x64-setup.zip` 结尾。选一个可写、便于长期保留的位置，点「解压到当前文件夹」。压缩包自带 **工作状态监视** 文件夹。
+1. **[下载首次安装包](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/codex-status-monitor-0.1.21-windows-x64-setup.zip)**，文件名以 `-windows-x64-setup.zip` 结尾。选一个可写、便于长期保留的位置，点「解压到当前文件夹」。压缩包自带 **工作状态监视** 文件夹。
 2. 打开这个文件夹。看到 `.agents`、`docs`、`plugins` 和 `README.md` 在同一层时，点一下资源管理器地址栏，复制这个文件夹的完整路径。如果解压软件多套了一层，继续点进里面的「工作状态监视」。
 3. 在 Codex 打开 **插件 → 添加 → 添加插件市场**。按下表填写，再点「添加市场」。
 4. 在 **工作状态 · 本地插件** 中找到 **工作状态监视**，点「安装」。请保留解压出的文件夹，后续更新会用到它。
@@ -42,10 +42,10 @@ https://github.com/VincentLai403/codex-work-status-monitor
 选这个文件夹即可，别再进入里面的 `plugins`。本包按本地插件市场组织，请勿把 ZIP 路径填入「来源」，也不用点「上传插件压缩包」。
 ## 核对首次安装包
 
-下载 [SHA256SUMS.txt](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.20/SHA256SUMS.txt)，在下载目录的 PowerShell 中执行以下命令。与清单中**同名文件**的 SHA-256 对照，忽略字母大小写。不一致时请停止安装。
+下载 [SHA256SUMS.txt](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/SHA256SUMS.txt)，在下载目录的 PowerShell 中执行以下命令。与清单中**同名文件**的 SHA-256 对照，忽略字母大小写。不一致时请停止安装。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.20-windows-x64-setup.zip"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.21-windows-x64-setup.zip"
 ```
 
 解压到当前文件夹后，示例结构如下。这里的盘符和上级目录可自行选择。
@@ -66,10 +66,12 @@ Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.20-windo
 
 ## 安装之后
 
+**插件也能切换语言。** 在面板顶部「关闭 / 开启」旁点 **English**，界面立即切换。点 **中文** 就能切回来。插件会在这台电脑上记住你的选择。默认提醒随语言切换，自己填写的提醒文字保持原样。
+
 进入「工作状态监视」面板，先试「状态模拟」。要跟随真实任务，请先看[九项钩子的用途](../docs/USAGE.md#跟随真实任务)，核对来源及命令后自行决定是否信任。回来点「刷新连接」，发送一条新消息，观察任务开始和结束。
 
 后续在面板点「检查更新」，出现新版后点「立即更新」。插件会核验签名、备份、安装并刷新。若钩子发生变化，请自行审核。了解[更新与故障处理](../docs/USAGE.md#从-github-更新)。
 
-**为什么发布页里还有一个 Windows ZIP？** 文件名带 `-setup.zip` 的是首次安装包，里面已建好「工作状态监视」文件夹。不带 `-setup` 的原签名包由更新器读取。两份包里的 45 个文件逐一相同。随包原版 README 的校验命令指向更新器使用的文件名；下载首次安装包时，请用本页上方的校验命令。
+**为什么发布页里还有一个 Windows ZIP？** 文件名带 `-setup.zip` 的是首次安装包，里面已建好「工作状态监视」文件夹。不带 `-setup` 的原签名包由更新器读取。两份包里的 45 个文件逐一相同。校验时请选用与实际下载文件同名的那一行。
 
 [显示设置与数据范围](../docs/USAGE.md)　·　[故障反馈](https://github.com/VincentLai403/codex-work-status-monitor/issues/new?template=bug.yml)　·　[代码许可](../LICENSE)　·　[柴犬授权](../ARTWORK.md)

@@ -12,11 +12,12 @@ const load=id=>require(process.argv[2]?resolve(process.argv[2],id):id)
 const {createCanvas}=load('@napi-rs/canvas'),sharp=load('sharp')
 const W=900,H=324,N=66,scale=1.5
 const canvas=createCanvas(W,H),c=canvas.getContext('2d')
-const v={...defaults,shape:'paw'},g=desktop.geometry(v,scale)
+const en=process.argv[4]==='en'
+const v={...defaults,language:en?'en':'zh',shape:'paw'},g=desktop.geometry(v,scale)
 const scenes=[
- {label:'休息中',tone:'#7edbc4',active:0},
- {label:'并行工作',tone:'#c2a4ff',active:2,signal:{level:5,current:true,fast:true}},
- {label:'等待确认',tone:'#ff8897',active:1,signal:{level:3,current:true},waiting:true}
+ {label:en?'Idle':'休息中',tone:'#7edbc4',active:0},
+ {label:en?'Parallel tasks':'并行工作',tone:'#c2a4ff',active:2,signal:{level:5,current:true,fast:true}},
+ {label:en?'Waiting for input':'等待确认',tone:'#ff8897',active:1,signal:{level:3,current:true},waiting:true}
 ]
 const draw=scenes.map(()=>desktop.painter({reuseOutput:true}))
 const bubble=notice.renderNotice(v,scenes[2],g.n,0)

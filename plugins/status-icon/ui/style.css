@@ -534,3 +534,63 @@ html:not([data-strip=true]) #knot-complete-study .kr-connection{color:var(--dim)
 @container(max-width:700px){#knot-complete-study .release-status{order:4;margin-inline-start:0;width:100%;justify-content:space-between}}
 
 #knot-complete-study .release-status[data-state=updated]>span{font-weight:600;color:light-dark(#146c51,#68dfae)}
+
+/* Language and power are independent controls, even when the header wraps. */
+#knot-complete-study .kr-top-controls{display:flex;align-items:center;gap:10px;margin-inline-start:auto;max-width:100%;flex:0 1 304px;min-width:min(100%,256px)}
+#knot-complete-study .kr-top-controls .kr-language{flex:1 1 152px;min-width:0}
+#knot-complete-study .kr-top-controls .kr-power{margin:0;flex:1 1 142px;width:auto}
+#knot-complete-study .kr-language button{padding-inline:1px;min-height:31px}
+#knot-complete-study .kr-language button[aria-pressed=true]{color:var(--teal)}
+#knot-complete-study .kr-language button:disabled{opacity:.65}
+#knot-complete-study .release-status{flex:1 1 240px;justify-content:center}
+#knot-complete-study .release-status span{min-width:0}
+@container(max-width:700px){
+ #knot-complete-study .release-status{order:4;margin-inline:0;flex-basis:100%;justify-content:space-between}
+}
+@container(max-width:540px){
+ #knot-complete-study .kr-top-controls{flex-basis:100%;margin:0;gap:7px}
+ #knot-complete-study .kr-language button{font-size:12px}
+}
+#knot-complete-study[lang=en] .kr-row{grid-template-columns:116px minmax(0,1fr)}
+#knot-complete-study[lang=en] .kr-seg button{white-space:normal;line-height:1.2;padding-inline:2px}
+#knot-complete-study[lang=en] .kr-level button{font-size:11px;overflow-wrap:normal;min-width:0;padding-inline:0}
+#knot-complete-study[lang=en] .kr-choices button{white-space:normal;line-height:1.25;padding-inline:4px}
+#knot-complete-study[lang=en] .kr-block output{min-width:4em}
+#knot-complete-study[lang=en] .kr-label{white-space:normal;line-height:1.3}
+@container(max-width:570px){
+ #knot-complete-study[lang=en] .kr-row{grid-template-columns:minmax(0,1fr);gap:5px}
+}
+@container(max-width:400px){
+ #knot-complete-study[lang=en] .kr-level{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+ #knot-complete-study[lang=en] .kr-level:before{display:none}
+ #knot-complete-study[lang=en] .kr-level button[aria-pressed=true]{background:var(--key);box-shadow:0 1px 3px #0002}
+}
+
+#knot-complete-study[lang=zh-CN] .release-status{flex-basis:194px}
+#knot-complete-study[lang=en] .kr-stage .kr-scale{width:min(166px,66%)}
+#knot-complete-study[lang=en] .kr-live{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:5px}
+#knot-complete-study[lang=en] .kr-live .store{text-align:right}
+#knot-complete-study[lang=en] .kr-live button{align-self:stretch;font-size:12px;line-height:1.2;padding-inline:8px}
+#knot-complete-study[lang=en] .kr-live button.review{justify-self:start;width:min(100%,180px)}
+@container(max-width:850px){
+ #knot-complete-study[lang=en] .release-status{order:4;margin-inline:0;flex-basis:100%;justify-content:space-between}
+}
+@container(max-width:700px){
+ #knot-complete-study[lang=zh-CN] .release-status{flex-basis:100%}
+}
+@container(max-width:570px){
+ #knot-complete-study[lang=en] .kr-components{grid-template-columns:minmax(0,1fr)}
+ #knot-complete-study[lang=en] .kr-policy{grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto;align-items:center}
+}
+@container(max-width:420px){
+ #knot-complete-study[lang=en] .kr-test-switches{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #knot-complete-study[lang=en] .kr-test-switches label{justify-content:space-between;padding-inline:8px}
+ #knot-complete-study[lang=en] .kr-live button.review{justify-self:stretch;width:auto}
+}
+@container(max-width:365px){
+ #knot-complete-study[lang=en] .kr-policy{grid-template-columns:minmax(0,1fr);gap:4px}
+ #knot-complete-study[lang=en] .kr-fold small{white-space:normal;text-align:right;line-height:1.1}
+ #knot-complete-study[lang=en] .kr-notice-editor{flex-wrap:wrap}
+ #knot-complete-study[lang=en] .kr-notice-entry{flex-basis:100%}
+ #knot-complete-study[lang=en] .kr-live button{padding-inline:3px;gap:4px}
+}

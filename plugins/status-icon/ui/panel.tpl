@@ -17,10 +17,16 @@
  </svg>
 <header class="kr-head">%%BRAND%%<h2>工作状态监视</h2>
  <div class="release-status" data-enabled="%%UPDATES%%" hidden><span role="status" aria-live="polite"></span><button type="button">检查更新</button></div>
+ <div class="kr-top-controls">
+ <div class="kr-seg kr-language" role="group" aria-label="界面语言" style="--at:0">
+  <button type="button" class="cursor-interaction" data-language="zh" lang="zh-CN" aria-pressed="true" disabled>中文</button>
+  <button type="button" class="cursor-interaction" data-language="en" lang="en" aria-pressed="false" disabled>English</button>
+ </div>
  <div class="kr-power"><div class="kr-seg enabled" role="group" aria-label="桌面图标">
   <button type="button" class="cursor-interaction" data-power="off" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>关闭</button>
   <button type="button" class="cursor-interaction" data-power="on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M6 5.3a9 9 0 1 0 12 0"/></svg>开启</button>
  </div></div>
+ </div>
 </header>
  <div class="kr-layout">
  <div class="kr-view">

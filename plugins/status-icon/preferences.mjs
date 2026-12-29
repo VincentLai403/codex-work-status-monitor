@@ -4,7 +4,7 @@ import readStatusGif from './ui/gif.js';
 // Keep 0.1.4 scalar fields readable by legacy clients. The stored revision is shared
 // with desktop hover actions, other panels and the native settings editor.
 export const defaults={
- source:'keyboard',custom:false,ownMode:'jump',gptMode:'turn',show:true,locked:false,
+ language:'zh',source:'keyboard',custom:false,ownMode:'jump',gptMode:'turn',show:true,locked:false,
  size:44,regularSize:44,keyboardSize:44,opacity:100,jump:34,pulse:2,red:2,bloom:.8,
  turn:12,spin:12,keyRate:3,sleepRate:3,strength:66,x:null,y:null,
  marker:'auto',reason:'auto',bolt:'auto',vertical:50,signalSize:100,shape:'circle',
@@ -38,7 +38,8 @@ export const properties={
  coat,frosted:percent,material:coat,
  veil:percent,pace:num('彩虹晕染周期',3,16,.1),width:num('推理相对宽度',35,75),paceOn:bool,widthOn:bool
 };
-export function valid(obj,props=properties){
+const settings={...properties,language:one('zh','en')};
+export function valid(obj,props=settings){
  if(!obj||typeof obj!=='object'||Array.isArray(obj)||!Object.keys(obj).length)return false;
  return Object.entries(obj).every(([k,v])=>{
    if(!Object.hasOwn(props,k))return false;
@@ -83,7 +84,9 @@ export function read(db){
  }
  if(!valid(result.values)||!Number.isSafeInteger(result.revision))throw Error('preferences');
  // Only a new installation starts unlocked. Legacy records without a lock field were click-through.
- return {revision:result.revision,values:merged({...defaults,source:'gpt',locked:true},result.values)};
+ const values=merged({...defaults,source:'gpt',locked:true},result.values);
+ values.language=dbio.get(db,'language')==='en'?'en':'zh';
+ return {revision:result.revision,values};
 }
 export const readImage=db=>dbio.get(db,'gif')||dbio.get(db,'pixels192')||dbio.get(db,'pixels96')||null;
 export function update(db,patch,rev,pixels,position){
@@ -112,15 +115,24 @@ export function update(db,patch,rev,pixels,position){
      dbio.put(db,'dragUntil',position&&next.values.show&&next.values.opacity?Date.now()+30000:0);
    }
    if(!next.values.show||!next.values.opacity||next.values.locked)dbio.put(db,'dragUntil',0);
-   dbio.put(db,'preferences',JSON.stringify(next));
+   // Keep the old preferences record readable if the user rolls back to 0.1.20.
+   // Both values and the revision are committed together.
+   const {language,...values}=next.values;
+   if(patch.language!==undefined)dbio.put(db,'language',language);
+   dbio.put(db,'preferences',JSON.stringify({revision:next.revision,values}));
    return next;
  });
 }
 export function nativeSettings(db){
  const {values}=read(db);
- return {schema:{type:'object',properties:basic},values:Object.fromEntries(Object.keys(basic).map(k=>[k,values[k]])),
-   layout:[{kind:'group',title:'状态图标',items:[
+ const en=values.language==='en';
+ const fields=en?{
+   show:{...basic.show,title:'Show icon',description:'Show the icon on the Windows desktop and in the panel. Hiding it does not stop tasks.'},
+   size:{...basic.size,title:'Icon size'},opacity:{...basic.opacity,title:'Opacity (%)'}
+ }:basic;
+ return {schema:{type:'object',properties:fields},values:Object.fromEntries(Object.keys(basic).map(k=>[k,values[k]])),
+   layout:[{kind:'group',title:en?'Status icon':'状态图标',items:[
      ...Object.keys(basic).map(property=>({kind:'property',property})),
-     {kind:'tool',tool:'open_status_icon',description:'更换图片、拖动位置和预览动效'}
+     {kind:'tool',tool:'open_status_icon',description:en?'Change the image, drag the icon, and preview animations':'更换图片、拖动位置和预览动效'}
    ]}]};
 }

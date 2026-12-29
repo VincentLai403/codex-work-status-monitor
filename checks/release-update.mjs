@@ -28,7 +28,7 @@ for(const name of entries){
  if(name!=='plugins/status-icon/update-key.json')fs.copyFileSync(path.join(original,name),to,fs.constants.COPYFILE_EXCL);
 }
 const project=JSON.parse(readFileSync(path.join(root,'plugins/status-icon/plugin.json'),'utf8'));
-assert.equal(project.version,'0.1.20');
+assert.equal(project.version,'0.1.21');
 assert.equal(JSON.parse(readFileSync(path.join(root,'plugins/status-icon/.codex-plugin/plugin.json'),'utf8')).version,project.version);
 const env={STATUS_ICON_NO_WINDOW:'1',CODEX_HOME:home,TEMP:dir,TMP:dir};
 const marketPath=path.join(root,'.agents/plugins/marketplace.json');
@@ -39,7 +39,7 @@ for(const key of ['PATH','SystemRoot','WINDIR','PATHEXT','COMSPEC','USERPROFILE'
 }
 const {chromium}=createRequire(import.meta.url)(path.join(realpathSync(modules),'playwright'));
 const old=project.version;
-let newer='0.1.21';
+let newer='0.1.22';
 const feed=path.join(dir,'remote-fixture');
 const pointer=path.join(feed,'latest.json');
 let zip=path.join(feed,'codex-status-monitor-'+newer+'-windows-x64.zip');
@@ -81,7 +81,7 @@ if(variant==='transport')fs.appendFileSync(path.join(plugin,'server.mjs'),'\n// 
 if(layout){
   revise('ui/panel.tpl','<h2>工作状态监视</h2>','<h2>工作状态监视<small id="release-probe">新版</small></h2>');
   fs.appendFileSync(path.join(plugin,'ui/style.css'),'\n#knot-complete-study #release-probe{color:rgb(16, 105, 74)}\n');
-  revise('ui/app.js',"caption.textContent=ok?'已连接'","caption.textContent=ok?'新版已连接'");
+  revise('ui/app.js',"setNote(caption,ok?'已连接'","setNote(caption,ok?'新版已连接'");
 }
 // Only these disposable copies simulate GitHub over loopback. Production has no test endpoints.
 const {createServer}=await import('node:http');
@@ -100,14 +100,14 @@ const remote=createServer((req,res)=>{
    checks++;
    if(mode==='foreign')return redirect('https://example.invalid/unsigned.json');
    if(mode==='offline'){res.writeHead(503);res.end();return}
-   if(mode==='wrongTag')return redirect('https://github.com'+base+'download/v0.1.22/latest.json');
+   if(mode==='wrongTag')return redirect('https://github.com'+base+'download/v0.1.23/latest.json');
    return redirect('https://github.com'+published+'latest.json');
  }
  if(route==='/github.com'+published+path.basename(zip)){
    packages++;
    return redirect('https://release-assets.githubusercontent.com/hosted/package.zip?temporary=1');
  }
- if(route==='/github.com'+published+'latest.json'||route==='/github.com'+base+'download/v0.1.22/latest.json'){
+ if(route==='/github.com'+published+'latest.json'||route==='/github.com'+base+'download/v0.1.23/latest.json'){
    return redirect('https://release-assets.githubusercontent.com/hosted/latest.json?temporary=1');
  }
  if(route==='/release-assets.githubusercontent.com/hosted/latest.json'&&fs.existsSync(pointer)){

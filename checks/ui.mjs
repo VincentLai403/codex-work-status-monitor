@@ -88,7 +88,7 @@ try{
      f.srcdoc=html
    },{html:data.contents[0].text,mode})
    const frame=page.frameLocator('iframe')
-   await frame.getByText('等待任务事件',{exact:true}).waitFor({timeout:3800})
+   await frame.getByText(/^(等待任务事件|Waiting for task events)$/).waitFor({timeout:3800})
    return frame
  }
  let f=await open()
@@ -150,6 +150,50 @@ try{
    await btn.evaluate(el=>Promise.all(el.getAnimations().filter(a=>a instanceof CSSTransition).map(a=>a.finished.catch(()=>{}))))
    return await btn.evaluate(b=>getComputedStyle(b).backgroundColor)
  }
+ // Language is an appearance preference. A switch must not change any other setting.
+ const languageChoice=code=>'[data-language="'+code+'"]'
+ assert.equal((await read()).revision,0)
+ const languageBefore=await values()
+ assert.equal(languageBefore.language,'zh')
+ await click(languageChoice('en'))
+ assert.deepEqual(await values(),{...languageBefore,language:'en'})
+ assert.equal(await el('.kr-notice-text').innerText(),'Input needed')
+ assert.equal(await el('#kr-notice-input').inputValue(),'Input needed')
+ assert.equal(await el('.kr-notice-test').getAttribute('aria-label'),'Simulate a confirmation alert')
+ assert.deepEqual(await el('.kr-level button').allTextContents(),['Low','Medium','High','Extra High','Max','Ultra','Persistent'])
+ assert.deepEqual(await el('.kr-power button').allTextContents(),['Off','On'])
+ assert.equal(await el('.kr-head h2').textContent(),'Codex Status Monitor')
+ assert.equal(await el('.review').innerText(),'Review hooks')
+ const oldSize=page.viewportSize()
+ for(const width of [1192,981,850,764,680,540,400,360,320]){
+   await page.setViewportSize({width,height:880});await wait(90)
+   const [lang,power]=await Promise.all(['.kr-language','.kr-power'].map(s=>el(s).boundingBox()))
+   assert(lang.x+lang.width<power.x&&power.x+power.width<=width&&Math.abs(lang.y-power.y)<=1,'Header at '+width)
+   const overlap=await el('main').evaluate(r=>[...r.querySelectorAll('button,.kr-label,.kr-heading,.kr-live,.kr-sheet,.kr-level,.kr-policy,.kr-choices,.kr-test-switches,.kr-top-controls')].filter(x=>x.clientWidth&&x.scrollWidth>x.clientWidth+2).map(x=>x.className+' '+x.textContent.trim().slice(0,32)))
+   assert.deepEqual(overlap,[],'Overflow at '+width+' '+JSON.stringify(overlap))
+ }
+ await page.setViewportSize(oldSize)
+ f=await open(1);await wait(350)
+ assert.equal(await el('main').getAttribute('lang'),'en')
+ assert.equal(await el('.kr-notice-text').textContent(),'Input needed')
+ assert.equal(await el('.kr-language [aria-pressed=true]').innerText(),'English')
+ const copy=await el('main').evaluate(r=>[...r.querySelectorAll('*')].flatMap(x=>[...[...x.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()),x.title,x.placeholder,x.getAttribute('aria-label'),x.getAttribute('aria-valuetext')]).filter(s=>s&&/[\u4e00-\u9fff]/.test(s)&&s!=='中文'))
+ assert.deepEqual(copy,[])
+ const customText='需要协助 🐾'
+ await el('#kr-notice-input').fill(customText)
+ await el('#kr-notice-input').press('Enter');await wait(140)
+ assert.equal((await values()).noticeText,customText)
+ await click(languageChoice('zh'))
+ assert.equal(await el('.kr-notice-text').textContent(),customText)
+ await el('#kr-notice-input').fill('')
+ await el('#kr-notice-input').press('Enter');await wait(140)
+ assert.deepEqual(await values(),languageBefore)
+ f=await open();await wait(420)
+ assert.equal(await el('main').getAttribute('lang'),'zh-CN')
+ assert.equal(await el('.kr-notice-text').textContent(),'需要用户确认')
+ console.log('PASS bilingual controls, 9 widths, translated labels, custom text, persisted choice in both views')
+ const languageRev=(await read()).revision
+ assert.equal(languageRev,4)
  const red=await auditLabel('pending','去审核钩子'),beforeAudit=audits
  await wait(1230);assert.equal(audits,beforeAudit)
  auditReply='trusted'
@@ -186,7 +230,7 @@ try{
  await click('.kr-count-mode button:first-child')
  assert(!await el('[data-test-signal=bolt]').isChecked())
  await click('[data-test-signal=bolt]');await allSignals()
- assert.equal((await read()).revision,0)
+ assert.equal((await read()).revision,languageRev)
  await click('.kr-count-mode button:last-child')
  for(const k of ['bolt','reason','marker'])await click('[data-signal='+k+'] button:last-child')
  for(let m=0;m<8;m++){
@@ -194,7 +238,7 @@ try{
     const seen=await el('.kr-symbol').evaluate(s=>[s.dataset.fast==='on',s.dataset.bar==='on',s.dataset.multi==='true'])
     assert.deepEqual(seen,[1,2,4].map(k=>!!(m&k)))
  }
- assert.equal((await read()).revision,3)
+ assert.equal((await read()).revision,languageRev+3)
  assert.equal((await read()).active,0)
  const lag=[]
  async function live(selector,num,key,wanted=num) {

@@ -6,6 +6,302 @@ function mountStatusPanel(boot,resume=null){
  const channel='status-icon.'+crypto.getRandomValues(new Uint32Array(2)).join('.')+'.';
  let updateTimer=0,decoding=0;
  const root=document.getElementById('knot-complete-study'), get=s=>root.querySelector(s);
+
+ // The source template stays in Chinese. Bind static copy once, retaining the same
+ // controls and listeners. Never translate file names, user input or HTML.
+ let language='zh';
+ const strings={
+  "工作状态监视":"Codex Status Monitor",
+  "工作状态监视设置":"Codex Status Monitor settings",
+  "界面语言":"Language",
+  "桌面图标":"Desktop icon",
+  "开启":"On",
+  "关闭":"Off",
+  "工作图标、确认提醒和下方状态条":"Task icon, confirmation alert, and status bar",
+  "柴犬头像":"Shiba avatar",
+  "关闭预览":"Close preview",
+  "仅关闭预览":"Close the preview only",
+  "解锁预览":"Unlock preview",
+  "锁定预览":"Lock preview",
+  "仅控制预览位置":"Only affects the preview position",
+  "桌面图标已关闭":"Desktop icon is off",
+  "预览已关闭":"Preview closed",
+  "重新显示预览":"Show preview",
+  "悬停可解锁预览":"Hover to unlock",
+  "不透明度为零":"Opacity is zero",
+  "仅移动预览":"Move preview only",
+  "已适配预览区域":"Scaled to fit the preview",
+  "预览归位":"Reset preview position",
+  "归位":"Reset",
+  "选择 PNG、JPG、WebP 或 GIF 动图":"Choose a PNG, JPG, WebP, or animated GIF",
+  "预览比例":"Preview scale",
+  "实际大小":"Actual size",
+  "放大查看":"Zoom in",
+  "自定义图片操作":"Custom image controls",
+  "内置柴犬":"Shiba avatar",
+  "支持 PNG、JPG、WebP、GIF 动图，最大 16 MB":"PNG, JPG, WebP, or animated GIF up to 16 MB",
+  "上传图片":"Upload image",
+  "移除图片":"Remove image",
+  "更换图片":"Change image",
+  "从插件移除上传的图片，保留电脑上的原文件":"Remove the image from the plugin and keep the original file on your computer",
+  "还没有上传图片":"No image uploaded yet",
+  "再次点击，切回已上传的图片":"Click again to switch back to your uploaded image",
+  "使用内置柴犬":"Use the built-in Shiba avatar",
+  "柴犬敲键盘":"Shiba typing",
+  "柴犬趴在键盘上睡觉":"Shiba asleep on the keyboard",
+  "显示并行标记":"Parallel indicator visible",
+  "显示加速闪电":"Fast mode lightning bolt visible",
+  "GIF 损坏或画面过大，请换一张尺寸更小、帧数更少的动图。":"This GIF is damaged or too large. Try a smaller image with fewer frames.",
+  "请选择 16 MB 以内的 PNG、JPG、WebP 或 GIF 图片。":"Choose a PNG, JPG, WebP, or GIF up to 16 MB.",
+  "真实任务状态":"Live task status",
+  "正在连接":"Connecting",
+  "点击打开本插件的钩子审核页":"Open the hook review page for this plugin",
+  "待核实":"Unverified",
+  "刷新连接":"Refresh connection",
+  "状态模拟":"Status simulation",
+  "只影响面板预览":"Preview only",
+  "模拟开关":"Indicators",
+  "独立模拟开关":"Individual preview switches",
+  "加速":"Fast mode",
+  "模拟加速":"Simulate fast mode",
+  "推理强度":"Reasoning effort",
+  "模拟推理强度":"Show reasoning effort in the preview",
+  "并行":"Parallel",
+  "模拟并行":"Simulate parallel tasks",
+  "只在预览图上显示确认提醒":"Show a confirmation alert in the preview only",
+  "提醒":"Alert",
+  "模拟确认提醒":"Simulate a confirmation alert",
+  "任务状态":"Task state",
+  "模拟任务状态":"Simulated task state",
+  "空闲":"Idle",
+  "工作":"Working",
+  "强度档位":"Effort level",
+  "轻度":"Low",
+  "中":"Medium",
+  "高":"High",
+  "极高":"Extra High",
+  "持续":"Persistent",
+  "图标、并行推理与确认提醒设置":"Icon, parallel reasoning, and confirmation alert settings",
+  "图标":"Icon",
+  "图标来源":"Icon source",
+  "星轨":"Star Trail",
+  "键盘柴犬":"Keyboard Shiba",
+  "自定义图片":"Custom image",
+  "工作动效":"Animation",
+  "星轨动效":"Star Trail animation",
+  "呼吸":"Pulse",
+  "旋转":"Spin",
+  "图片动效":"Image animation",
+  "弹跳":"Bounce",
+  "图标颜色":"Icon color",
+  "图标同步推理强度颜色":"Match the icon to the reasoning effort color",
+  "同步":"Sync",
+  "与推理强度同色的预设":"Reasoning effort color presets",
+  "自定义图标颜色":"Custom icon color",
+  "图标大小":"Icon size",
+  "图标大小恢复默认（44）":"Reset icon size to 44",
+  "图标大小恢复默认":"Reset icon size",
+  "不透明度":"Opacity",
+  "呼吸强度":"Pulse intensity",
+  "速度":"Speed",
+  "默认":"Default",
+  "最慢":"Slowest",
+  "慢":"Slow",
+  "快":"Fast",
+  "最快":"Fastest",
+  "敲键速度":"Typing speed",
+  "睡眠呼吸频率":"Breathing rate",
+  "呼吸频率":"Pulse rate",
+  "弹跳高度":"Bounce height",
+  "并行推理":"Parallel reasoning",
+  "桌面显示规则":"Desktop indicators",
+  "垂直位置":"Vertical offset",
+  "0 最下，50 默认，100 最上":"0 at the bottom, 50 by default, 100 at the top",
+  "垂直位置恢复默认（50）":"Reset vertical position to 50",
+  "垂直位置恢复默认":"Reset vertical position",
+  "整体大小":"Indicator size",
+  "并行、推理和加速的整体大小":"Size of the parallel indicator, reasoning effort bar, and fast mode bolt",
+  "整体大小恢复默认（100%）":"Reset indicator size to 100%",
+  "整体大小恢复默认":"Reset indicator size",
+  "日常显示偏好，与状态模拟独立":"Desktop settings are independent of the preview",
+  "常驻":"Always",
+  "自动":"Auto",
+  "关":"Off",
+  "并行样式":"Parallel style",
+  "圆形":"Circle",
+  "花形":"Flower",
+  "小胶囊":"Pill",
+  "盾牌":"Shield",
+  "五角星":"Star",
+  "小爪印":"Paw print",
+  "并行材质":"Parallel finish",
+  "实色":"Solid",
+  "磨砂":"Frosted",
+  "并行颜色":"Parallel color",
+  "同步推理强度条颜色":"Match the reasoning effort bar color",
+  "自定义并行颜色":"Custom parallel indicator color",
+  "并行透明度":"Transparency",
+  "推理材质":"Bar finish",
+  "推理透明度":"Bar transparency",
+  "彩虹晕染周期":"Rainbow cycle",
+  "自定":"Custom",
+  "自定义彩虹晕染周期":"Customize the rainbow cycle",
+  "推理相对宽度":"Bar width",
+  "自定义推理相对宽度":"Customize the relative width of the reasoning effort bar",
+  "确认提醒":"Confirmation alert",
+  "提醒文字":"Alert text",
+  "需要用户确认":"Input needed",
+  "感叹号":"Exclamation mark",
+  "提醒材质":"Alert finish",
+  "提醒颜色":"Alert color",
+  "恢复默认红色":"Reset to the default red",
+  "提醒同步推理强度颜色":"Match the alert to the reasoning effort color",
+  "自定义提醒颜色":"Custom alert color",
+  "提醒透明度":"Transparency",
+  "收起提示":"Dismiss guidance",
+  "主任务开始、结束、中断，子任务开始、结束，会话结束，权限请求和工具调用前后。确认提醒只记录匿名等待标志，不保存请求内容。请在插件详情页核对后决定是否信任。":"Hooks cover task start, completion and interruption, subtask start and completion, session end, permission requests, and events before and after tool calls. Alerts store only an anonymous waiting flag, never the request itself. Review the hooks on the plugin details page before deciding whether to trust them.",
+  "跟随并检查":"Track and verify",
+  "无颜色，保留原色":"Keep original colors",
+  "持续 · 动态彩虹":"Persistent · Animated rainbow",
+  "设置已同步":"Settings synced",
+  "保存中":"Saving",
+  "设置已保存":"Settings saved",
+  "保存失败，正在重试":"Could not save settings. Retrying…",
+  "未知":"Unknown",
+  "快速":"Fast",
+  "标准":"Standard",
+  "加速模式":"Speed",
+  "加速偏好":"Speed preference",
+  "本机面板":"Local panel",
+  "桌面已隐藏":"Desktop icon hidden",
+  "桌面已锁定":"Desktop icon locked",
+  "桌面可拖动":"Drag to move the desktop icon",
+  "等待桌面图标":"Waiting for the desktop icon",
+  "推理强度待读取，沿用上次配色":"Waiting for effort level, keeping the last color",
+  "推理强度待读取":"Waiting for effort level",
+  "最近选档":"Last selection",
+  "上次推理强度":"Last effort level",
+  "等待任务事件":"Waiting for task events",
+  "状态待核实":"Status unverified",
+  "连接中断":"Disconnected",
+  "状态未知":"Unknown status",
+  "任务很久未结束，当前状态待核实。":"This task has been running for a long time. Its status is uncertain.",
+  "正在自动重连，暂时无法保存。":"Reconnecting automatically. Saving is temporarily unavailable.",
+  "桌面状态待核实":"Desktop status unverified",
+  "去审核钩子":"Review hooks",
+  "有钩子尚未信任或已变更，点击打开本插件详情":"Some hooks are untrusted or have changed. Click to open plugin details.",
+  "已审核钩子":"Hooks reviewed",
+  "全部钩子均已信任并启用，点击查看详情":"All hooks are trusted and enabled. Click for details.",
+  "钩子已停用":"Hooks disabled",
+  "全部钩子均已信任，部分或全部已停用，点击查看详情":"All hooks are trusted, but some or all are disabled. Click for details.",
+  "暂时无法确认钩子状态，点击打开本插件详情":"Hook status is unavailable. Click to open plugin details.",
+  "已审核，等待首次任务。":"Hooks reviewed. Waiting for the first task.",
+  "有钩子已停用，任务跟随可能不完整。":"Some hooks are disabled. Task tracking may be incomplete.",
+  "尚未收到任务事件，请核对本插件的钩子。":"No task events yet. Check the hooks for this plugin.",
+  "如果没有跳转，打开左侧「插件」，选择「工作状态监视」，找到「钩子」。":"If nothing opens, go to Plugins in the sidebar, select 工作状态监视 (Codex Status Monitor), and find Hooks.",
+  "连接中断，恢复后自动检查。":"Disconnected. The check will resume when the connection returns.",
+  "点击「跟随并检查」开始验证。":"Select Track and verify to start checking.",
+  "已收到新任务，正在跟随。":"New task detected. Tracking now.",
+  "已收到新任务的开始信号。":"Task start event received.",
+  "审核后发一条新消息，图标会自动检查。":"Send a new message after reviewing the hooks. The plugin will check automatically.",
+  "只有在 Codex 确认后，钩子才会运行。":"Hooks run only after you approve them in Codex.",
+  "正在打开":"Opening",
+  "正在请求打开本插件详情。":"Requesting plugin details…",
+  "正在打开钩子详情…":"Opening hook details…",
+  "已请求打开详情。":"Requested plugin details.",
+  "刚刚已请求打开。":"Already requested.",
+  "本机无法自动定位。请打开「插件 → 工作状态监视 → 钩子」，或到「设置 → 钩子」找到本插件。":"Could not locate the plugin automatically. Go to Plugins → 工作状态监视 → Hooks, or find this plugin under Settings → Hooks.",
+  "未能打开详情。请在左侧「插件」中选择「工作状态监视 → 钩子」。":"Could not open details. In the sidebar, go to Plugins → 工作状态监视 → Hooks.",
+  "如未跳转，请打开「插件 → 工作状态监视 → 钩子」":"If nothing opens, go to Plugins → 工作状态监视 → Hooks.",
+  "检查中":"Checking",
+  "暂时读不到任务状态，正在重试。":"Task status is unavailable. Retrying…",
+  "已刷新":"Refreshed",
+  "重试检查":"Try again",
+  "连接中":"Connecting",
+  "已连接":"Connected",
+  "重试连接":"Reconnect",
+  "从 GitHub 检查新版。点「立即更新」后才下载安装包，验签后替换，保留设置和上一版备份。":"Checks GitHub for updates. Select Update now to download and verify the signed package. Installation preserves your settings and backs up the previous version.",
+  "已是最新版":"Up to date",
+  "暂时无法连接 GitHub":"Cannot reach GitHub",
+  "请使用 Windows 本地安装版":"Use the local Windows installation",
+  "暂未找到公开更新清单":"No public update manifest found",
+  "发布包暂不可用":"Release package unavailable",
+  "发现新版，请手动升级":"Update available. Install manually.",
+  "另一处正在更新":"Update in progress elsewhere",
+  "版本已变化，请重新检查":"Version changed. Check again.",
+  "更新未完成，请重试":"Update incomplete. Try again.",
+  "安装包校验失败，已保留原版":"Verification failed. Previous version kept.",
+  "更新失败，已恢复原版":"Update failed. Previous version restored.",
+  "请保留备份，检查上次安装状态":"Keep the backup and check the last installation.",
+  "安装结果待核实，请检查版本":"Installation status unknown. Check the version.",
+  "立即更新":"Update now",
+  "检查更新":"Check for updates",
+  "设置保存后将自动刷新":"The panel will refresh after saving.",
+  "正在刷新面板…":"Refreshing panel…",
+  "刷新中":"Refreshing",
+  "新版界面暂未加载，请重试":"New panel could not load. Try again.",
+  "刷新面板":"Refresh panel",
+  "此安装包与当前插件接口不兼容，已保留原版":"Incompatible package. Previous version kept.",
+  "正在核对已安装的版本":"Checking installed version",
+  "重新检查":"Check again",
+  "设置正在保存，请稍后再点更新":"Saving settings. Try updating again shortly.",
+  "正在下载、验签并安装…":"Downloading, verifying, and installing…",
+  "正在检查 GitHub 更新…":"Checking GitHub for updates…",
+  "更新中":"Updating",
+  "正在切换到新版…":"Switching to the new version…"
+ };
+ function t(key){
+  if(language!=='en')return key;
+  if(Object.hasOwn(strings,key))return strings[key];
+  if(key.endsWith('档颜色'))return t(key.slice(0,-3))+' color';
+  const hooks=/^工作状态监视 · (\d+) 项钩子$/.exec(key);
+  if(hooks)return 'Codex Status Monitor · '+hooks[1]+' hooks';
+  const prompt=/^(\d+) 项钩子审核提示$/.exec(key);
+  if(prompt)return 'Review '+prompt[1]+' hooks';
+  const work=/^工作中 · (\d+) 项$/.exec(key);
+  if(work)return 'Working · '+work[1]+(work[1]==='1'?' task':' tasks');
+  const update=/^(已更新至|发现新版|已是最新版) ([0-9.]+)( · 请核对钩子)?$/.exec(key);
+  if(update)return ({已更新至:'Updated to ',发现新版:'Update available · ',已是最新版:'Up to date · '})[update[1]]+
+   update[2]+(update[3]?' · Review hooks':'');
+  if(key.endsWith(manual))return t(key.slice(0,-manual.length))+' '+t(manual);
+  return key;
+ }
+ const languageGroup=get('.kr-language'),fixedCopy=[],liveCopy=new Map();
+ function rememberCopy(){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  for(let node=walker.nextNode();node;node=walker.nextNode()){
+   const text=node.data,key=text.trim();
+   if(!/[\u4e00-\u9fff]/.test(key)||node.parentElement.closest('.kr-language,.kr-notice-text,.kr-sr'))continue;
+   const original=node;
+   fixedCopy.push(()=>{if(root.contains(original))original.data=text.replace(key,()=>t(key))});
+  }
+  for(const el of root.querySelectorAll('[title],[aria-label],[placeholder]')){
+   for(const attr of ['title','aria-label','placeholder']){
+    const text=el.getAttribute(attr);
+    if(text&&/[\u4e00-\u9fff]/.test(text))fixedCopy.push(()=>el.setAttribute(attr,t(text)));
+   }
+  }
+ }
+ function setNote(el,source){
+  liveCopy.set(el,source);
+  const str=typeof source==='function'?source():t(source);
+  if(el.textContent!==str)el.textContent=str;
+ }
+ function applyLanguage(value){
+  language=value==='en'?'en':'zh';
+  const en=language==='en';
+  document.documentElement.lang=root.lang=en?'en':'zh-CN';
+  document.title=t('工作状态监视');
+  set(languageGroup,Number(en));
+  for(const update of fixedCopy)update();
+  for(const [el,source] of liveCopy)setNote(el,source);
+  if(review.dataset.audit)review.title=t(auditLabels[review.dataset.audit][1]);
+ }
+ for(const b of languageGroup.children)b.onclick=()=>{
+  if(!localState||ended||language===b.dataset.language)return;
+  applyLanguage(b.dataset.language);
+  change();
+ };
  const symbol=get('.kr-symbol'),level=get('.kr-level'),testSwitches=Array.from(root.querySelectorAll('[data-test-signal]')),zoom=get('.kr-scale');
  const picture=get('.kr-picture'),picker=get('.kr-picker'),file=get('.kr-file'),photo=get('.kr-own'),error=get('.kr-error');
  const names=Array.from(level.children,b=>b.textContent),choices={level:6,small:true,pic:3};
@@ -127,7 +423,7 @@ masks.set('flower','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="ht
  noticeInput.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();noticeInput.blur()}}
  function commitNotice(){
    reminder.text=cleanText(noticeInput.value).trim()||alertDefaults.text
-   noticeInput.value=reminder.text
+   noticeInput.value=alertText()
    dirtyInput=false
    change()
  }
@@ -159,7 +455,8 @@ masks.set('flower','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="ht
    if(noticeMotion.currentTime===end)noticeMotion.pause()
    else noticeMotion.play()
  }
- function renderNotice(text=reminder.text){
+ function alertText(){return reminder.text===alertDefaults.text?t(alertDefaults.text):reminder.text}
+ function renderNotice(text=alertText()){
    const solid=reminder.mat==='solid',rainbow=effectiveTone(reminder)===6
    set(noticeMat,materials.indexOf(reminder.mat))
    if(document.activeElement!==noticeInput&&noticeInput.value!==text)noticeInput.value=text
@@ -167,7 +464,7 @@ masks.set('flower','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="ht
    noticeIcon.checked=reminder.icon
    get('.kr-notice-mark').toggleAttribute('hidden',!reminder.icon)
    capsule.dataset.icon=String(reminder.icon)
-   get('.kr-notice-text').textContent=text.trim()||alertDefaults.text
+   get('.kr-notice-text').textContent=text.trim()||t(alertDefaults.text)
    get('.kr-notice-opacity').setAttribute('aria-disabled',String(solid))
    noticeAlpha.disabled=solid
    if(noticeAlpha.valueAsNumber!==reminder.alpha)noticeAlpha.valueAsNumber=reminder.alpha
@@ -257,9 +554,9 @@ masks.set('flower','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="ht
    if(track.valueAsNumber!==n)track.valueAsNumber=n;
    track.style.setProperty('--fill',(n-Number(track.min))/(Number(track.max)-Number(track.min))*100+'%');
    track.disabled=!on||inactive;
-   const text=key==='pace'?speedNames[n-1]:key==='vertical'?String(n):n+'%';
+   const text=key==='pace'?t(speedNames[n-1]):key==='vertical'?String(n):n+'%';
    label.textContent=text;track.setAttribute('aria-valuetext',text);
-   if(toggle){toggle.checked=on;toggle.previousElementSibling.textContent=on?'自定':'默认'}
+   if(toggle){toggle.checked=on;toggle.previousElementSibling.textContent=t(on?'自定':'默认')}
   }
  }
  const wash=get('.kr-wash'), ink=wash.getContext('2d',{alpha:false});
@@ -497,11 +794,11 @@ function sliders(){
   const rate=s[input.dataset.keyRate]
   input.parentElement.hidden=!shibaOn
   if(input.valueAsNumber!==rate)input.valueAsNumber=rate
-  input.parentElement.querySelector('output').textContent=speedNames[rate-1]
-  input.setAttribute('aria-valuetext',speedNames[rate-1])
+  input.parentElement.querySelector('output').textContent=t(speedNames[rate-1])
+  input.setAttribute('aria-valuetext',t(speedNames[rate-1]))
  }
  const key=mode(),[title,min,max,step,unit]=limits[key],extra=get('[data-param="extra"]')
- get('.kr-what').textContent=title;extra.setAttribute('aria-label',title)
+ get('.kr-what').textContent=t(title);extra.setAttribute('aria-label',t(title))
  extra.min=min;extra.max=max;extra.step=step
  get('.kr-str input').disabled=key==='jump'||key==='spin'
  for(const input of all('[data-param]')){
@@ -509,7 +806,7 @@ function sliders(){
   const v=k!=='extra'?s[k]:isSpeed?stepOf(timesFor(key),s[key])+1:s.jump
   if(input.valueAsNumber!==v)input.value=v
   input.style.setProperty('--fill',((v-input.min)/(input.max-input.min)*100)+'%')
-  const readout=isSpeed?speedNames[v-1]:String(v)+(k==='size'?'':k==='extra'?unit:'%')
+  const readout=isSpeed?t(speedNames[v-1]):String(v)+(k==='size'?'':k==='extra'?unit:'%')
   input.parentElement.querySelector('output').textContent=readout
   input.setAttribute('aria-valuetext',readout)
  }
@@ -626,12 +923,12 @@ function renderAppearance(empty){
  get('.kr-reopen').hidden=!s.show||preview.visible||empty
  if(group.hidden)get('.kr-fit-notice').hidden=true
  get('.kr-tip').hidden=group.hidden||customSelected()
- get('.kr-tip').textContent=s.opacity===0?'不透明度为零':preview.locked?'悬停可解锁预览':'仅移动预览'
+ get('.kr-tip').textContent=t(s.opacity===0?'不透明度为零':preview.locked?'悬停可解锁预览':'仅移动预览')
  home.hidden=zoom.hidden=group.hidden
  set(power,Number(s.show));power.dataset.active=String(s.show)
  baseEffects.hidden=s.custom;ownEffects.hidden=!s.custom
  for(const target of [baseEffects,ownEffects])set(target,Array.from(target.children).findIndex(b=>b.dataset.motion===(target===baseEffects?s.gptMode:s.ownMode)))
- lock.setAttribute('aria-label',preview.locked?'解锁预览':'锁定预览')
+ lock.setAttribute('aria-label',t(preview.locked?'解锁预览':'锁定预览'))
  lock.setAttribute('aria-pressed',String(preview.locked))
  get('.kr-latch').setAttribute('d',preview.locked?'M7 10V7a5 5 0 0 1 10 0v3M12 15v2':'M7 10V7a5 5 0 0 1 10-2M12 15v2')
  group.classList.toggle('free',!preview.locked)
@@ -719,20 +1016,23 @@ on(document,'visibilitychange',drawNow)
   }
   get('.kr-gpt').toggleAttribute('hidden',choices.pic!==0);get('.kr-dog').toggleAttribute('hidden',!own||showPhoto);photo.hidden=!showPhoto;
   removePhoto.disabled=!uploaded;
-  removePhoto.title=uploaded?'从插件移除上传的图片，保留电脑上的原文件':'还没有上传图片';
+  removePhoto.title=t(uploaded?'从插件移除上传的图片，保留电脑上的原文件':'还没有上传图片');
   get('.kr-choices').hidden=!own;
   picker.hidden=!own;
   builtIn.setAttribute('aria-pressed',String(choices.pic===1));
-  builtIn.title=choices.pic===1&&uploaded?'再次点击，切回已上传的图片':'使用内置柴犬';
+  builtIn.title=t(choices.pic===1&&uploaded?'再次点击，切回已上传的图片':'使用内置柴犬');
   builtIn.setAttribute('aria-description',builtIn.title);
   renderAppearance(empty);syncWash();
-  get('.kr-picker span').textContent=uploaded?'更换图片':'上传图片';
+  get('.kr-picker span').textContent=t(uploaded?'更换图片':'上传图片');
   if(!own)error.hidden=true;
   set(zoom,choices.small?0:1)
 
-  const labels=[dogMode()?(task.count?'柴犬敲键盘':'柴犬趴在键盘上睡觉'):'',task.count===0?'空闲':'工作',markerOn()?'显示并行标记':'',barOn()?'推理强度'+names[i]:'',boltOn()?'显示加速闪电':'',choices.small?'实际大小':'放大查看'].filter(Boolean)
-  if(noticeTest.checked)labels.push(reminder.text)
-  get('.kr-sr').textContent=!s.show?'桌面图标已关闭':!preview.visible?'预览已关闭':(own&&!showPhoto?'内置柴犬，':'')+labels.join('，');
+  const labels=[dogMode()?t(task.count?'柴犬敲键盘':'柴犬趴在键盘上睡觉'):'',t(task.count===0?'空闲':'工作'),
+   markerOn()?t('显示并行标记'):'',barOn()?t('推理强度')+(language==='en'?' ':'')+t(names[i]):'',
+   boltOn()?t('显示加速闪电'):'',t(choices.small?'实际大小':'放大查看')].filter(Boolean)
+  if(noticeTest.checked)labels.push(alertText())
+  if(own&&!showPhoto)labels.unshift(t('内置柴犬'))
+  get('.kr-sr').textContent=!s.show?t('桌面图标已关闭'):!preview.visible?t('预览已关闭'):labels.join(language==='en'?', ':'，');
  }
  const foldedState={sim:true,icon:true,tasks:true,notice:true}
  const drawers=Array.from(root.querySelectorAll('.kr-fold'))
@@ -791,7 +1091,7 @@ on(document,'visibilitychange',drawNow)
    const ctx=photo.getContext('2d');ctx.clearRect(0,0,480,480);ctx.drawImage(temp,0,0);
    savedGif=animation=null;uploaded=true;choices.pic=2;pendingPhoto=encodePhoto();error.hidden=true;change();
   }catch{
-   if(id===serial&&customSelected()){error.textContent=isGif&&f.size<=16*1024*1024?'GIF 损坏或画面过大，请换一张尺寸更小、帧数更少的动图。':'请选择 16 MB 以内的 PNG、JPG、WebP 或 GIF 图片。';error.hidden=false}
+   if(id===serial&&customSelected()){setNote(error,isGif&&f.size<=16*1024*1024?'GIF 损坏或画面过大，请换一张尺寸更小、帧数更少的动图。':'请选择 16 MB 以内的 PNG、JPG、WebP 或 GIF 图片。');error.hidden=false}
   }finally{decoding--}
  };
   Array.from(zoom.children).forEach((el,i)=>el.onclick=()=>{if(choices.small===(i===0))return;instantLayout();choices.small=i===0;render();settleLayout()});
@@ -835,6 +1135,7 @@ removePhoto.onclick=()=>{
  photo.getContext('2d').clearRect(0,0,480,480);change()
 }
 const valuesOf=()=>({
+ language,
  ...Object.fromEntries(appearanceKeys.map(key=>[key,s[key]])),
  // After removing the active upload, keep the custom picker open with a sample only.
  source:choices.pic===2&&!uploaded?(localState?.source==='custom'?'keyboard':localState?.source||'keyboard'):sourceKeys[choices.pic],
@@ -850,6 +1151,8 @@ function applyRemote(res){
  const v=res.values,wasSource=localState?.source
  const pendingChoice=wasSource===v.source&&choices.pic===2&&!uploaded
  revision=res.revision;desktopLocked=v.locked
+ if(language!==v.language)applyLanguage(v.language)
+ for(const b of languageGroup.children)b.disabled=false
  restoreAppearance(v)
  if(!pendingChoice)choices.pic=Math.max(0,sourceKeys.indexOf(v.source))
  if(res.desktop&&!res.desktop.hasPhoto){savedGif=animation=null;uploaded=false;photo.getContext('2d').clearRect(0,0,480,480)}
@@ -864,7 +1167,7 @@ function applyRemote(res){
  Object.assign(tuning,{vertical:v.vertical,size:v.signalSize,pace:v.pace,width:v.width,veil:v.veil})
  enabled.pace=v.paceOn;enabled.width=v.widthOn;material=v.material
  localState=valuesOf();localState.source=v.source
- render();feedback.textContent='设置已同步'
+ render();setNote(feedback,'设置已同步')
 }
 function delta(v){
  return Object.fromEntries(Object.entries(v).filter(([k,x])=>x!==localState[k]))
@@ -895,7 +1198,8 @@ async function publishLive(){
 function change(){
  const ending=dirtyInput;render();dirtyInput=false;clearTimeout(liveTimer)
  if(!localState||ended)return
- pending=!!Object.keys(delta(valuesOf())).length||pendingPhoto!==undefined
+ // A rapid second click may restore the original value before the first save returns.
+ pending=writes||!!Object.keys(delta(valuesOf())).length||pendingPhoto!==undefined
  if(pending)save()
  else if(ending&&!writes)call('save_appearance',{preview:true,revision,set:{opacity:s.opacity}}).catch(()=>{})
 }
@@ -911,7 +1215,7 @@ async function save(){
  if(pixels!==undefined)patch.source=sent.source
  pending=false
  if(!Object.keys(patch).length)return
- writes=true;feedback.textContent='保存中'
+ writes=true;setNote(feedback,'保存中')
  let saved=false
  try{
    let r=await call('save_appearance',{revision,set:patch,pixels})
@@ -928,7 +1232,7 @@ async function save(){
    if(pixels===pendingPhoto){if(pixels!==undefined)imageRev=r.revision;pendingPhoto=undefined}
    setNote(feedback,'设置已保存')
    saved=true
- }catch{pending=true;feedback.textContent='保存失败，正在重试'}
+ }catch{pending=true;setNote(feedback,'保存失败，正在重试')}
  finally{
    writes=false
    if(saved){
@@ -943,9 +1247,12 @@ function desktopInfo(d){
  const rate=st.fast===true?'快速':st.fast===false?'标准':'未知'
  const label=st.fastSource==='event'?'加速模式':'加速偏好'
  const vis=!d?.available?'本机面板':!s.show||!s.opacity?'桌面已隐藏':d.visible?(desktopLocked?'桌面已锁定':'桌面可拖动'):'等待桌面图标'
- const effort=tier!=='未知'?'推理强度 '+tier:Number.isInteger(st.displayLevel)?'推理强度待读取，沿用上次配色':'推理强度待读取'
- const info=st.current?' · '+effort+' · '+label+' '+rate:display.reason==='always'&&st.level>=0?(st.levelSource==='selection'?' · 最近选档 ':' · 上次推理强度 ')+tier:''
- setNote(get('.kr-info'),vis+info)
+ setNote(get('.kr-info'),()=>{
+  const effort=tier!=='未知'?t('推理强度')+' '+t(tier):t(Number.isInteger(st.displayLevel)?'推理强度待读取，沿用上次配色':'推理强度待读取')
+  const info=st.current?' · '+effort+' · '+t(label)+' '+t(rate):display.reason==='always'&&st.level>=0?
+   ' · '+t(st.levelSource==='selection'?'最近选档':'上次推理强度')+' '+t(tier):''
+  return t(vis)+info
+ })
 }
 function status(state,count,started=0){
  recent=state
@@ -1021,6 +1328,13 @@ on(window,'message',e=>{
  if(m.error)item.fail(Error('host'));else item.ok(m.result);
 });
 async function call(name,args={}) {
+ // Protocol compatibility with the 0.1.20 host. Only this panel's retired
+ // bloom selector is repurposed. Stored legacy animation settings stay intact.
+ if(name==='save_appearance'&&args.set?.language!==undefined){
+   const {language,...appearance}=args.set;
+   if(language!=='en'&&language!=='zh')throw Error('language');
+   args={...args,set:{...appearance,bloom:language==='en'?1.6:0.4}};
+ }
  const chunk=196608;
  if(name==='save_appearance'&&args.pixels?.length>chunk){
    const id=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -1067,12 +1381,12 @@ function showAudit(state){
  const key=Object.hasOwn(auditLabels,state)?state:'unknown';
  const [label,title]=auditLabels[key];
  review.dataset.audit=key;
- review.title=title;
+ review.title=t(title);
  if(!review.disabled)setNote(q('.review span'),label);
  if(recent==='pending')setNote(notice,pendingNote());
  const status=get('.release-status');
  if(status?.dataset.state==='updated'&&visibleBuild){
-   status.querySelector('span').textContent='已更新至 '+visibleBuild+(key==='trusted'?'':' · 请核对钩子');
+   setNote(status.querySelector('span'),'已更新至 '+visibleBuild+(key==='trusted'?'':' · 请核对钩子'));
  }
 }
 // Do not poll the local CLI on the regular task snapshot timer or in old inline cards.
@@ -1094,7 +1408,6 @@ function queueAudit(){
 }
 const manual='如果没有跳转，打开左侧「插件」，选择「工作状态监视」，找到「钩子」。';
 let checkSince=0,lastStart=0;
-function setNote(el,str){if(el.textContent!==str)el.textContent=str}
 function rememberReview(t){
  checkSince=t;
  try{if(t)localStorage.setItem(reviewKey,String(t));else localStorage.removeItem(reviewKey)}catch{}
@@ -1109,7 +1422,7 @@ function testResult(){
  setNote(probe,msg);
 }
 function revealGuide(text){
- guide.hidden=false;if(recent==='pending')notice.hidden=true;route.textContent=text;
+ guide.hidden=false;if(recent==='pending')notice.hidden=true;setNote(route,text);
  review.setAttribute('aria-expanded','true');
  testResult();
 }
@@ -1130,19 +1443,19 @@ async function openPluginDetails(e){
  rememberReview(Date.now());
  revealGuide('正在请求打开本插件详情。');
  routeHint.hidden=false;
- routeHint.textContent='正在打开钩子详情…';
+ setNote(routeHint,'正在打开钩子详情…');
  try{
    await connect();
    if(ended)return;
    const {result}=await call('open_hook_review');
-   if(!guide.hidden)route.textContent=result==='requested'?'已请求打开详情。'+manual:
-     result==='busy'?'刚刚已请求打开。'+manual:'本机无法自动定位。请打开「插件 → 工作状态监视 → 钩子」，或到「设置 → 钩子」找到本插件。';
- }catch{if(!guide.hidden)route.textContent='未能打开详情。请在左侧「插件」中选择「工作状态监视 → 钩子」。'}
+   if(!guide.hidden)setNote(route,result==='requested'?'已请求打开详情。'+manual:
+      result==='busy'?'刚刚已请求打开。'+manual:'本机无法自动定位。请打开「插件 → 工作状态监视 → 钩子」，或到「设置 → 钩子」找到本插件。');
+ }catch{if(!guide.hidden)setNote(route,'未能打开详情。请在左侧「插件」中选择「工作状态监视 → 钩子」。')}
  finally{
    review.disabled=false;showAudit(review.dataset.audit);
    if(!ended){
      routeHint.hidden=guide.hidden;
-     routeHint.textContent='如未跳转，请打开「插件 → 工作状态监视 → 钩子」';
+     setNote(routeHint,'如未跳转，请打开「插件 → 工作状态监视 → 钩子」');
      queueAudit();refresh();
    }
  }
@@ -1298,13 +1611,13 @@ function sync(){
 function refresh(){return sync()}
 reconnect.addEventListener('click',async()=>{
  if(ended||checking)return;
- failedView='';checking=true;reconnect.disabled=true;caption.textContent='连接中';
+ failedView='';checking=true;reconnect.disabled=true;setNote(caption,'连接中');
  queueAudit();
  const ok=await sync();
  if(ended)return;
- caption.textContent=ok?'已连接':'重试连接';
+ setNote(caption,ok?'已连接':'重试连接');
  reconnect.disabled=false;checking=false;
- if(ok)setTimeout(()=>{if(!checking&&!ended)caption.textContent='刷新连接'},1400);
+ if(ok)setTimeout(()=>{if(!checking&&!ended)setNote(caption,'刷新连接')},1400);
 });
 
 
@@ -1327,7 +1640,7 @@ function observeRelease(info){
 
 if(resume)resume.cancel=shutdown;
 root.dataset.viewBuild=boot.version;
-layoutBlocks();render();sync();queueAudit()
+rememberCopy();applyLanguage('zh');layoutBlocks();render();sync();queueAudit()
 on(document,'visibilitychange',()=>{if(!document.hidden){refresh();queueAudit()}})
 watch(new ResizeObserver(postHeight)).observe(root)
 on(window,'online',refresh)
@@ -1335,7 +1648,9 @@ on(window,'online',refresh)
 function setupUpdatePanel(){
  const box=get('.release-status'),label=box.querySelector('span'),action=box.querySelector('button');
  if(box.dataset.enabled!=='true')return;
- box.title='从 GitHub 检查新版。点「立即更新」后才下载安装包，验签后替换，保留设置和上一版备份。';
+ const tooltip='从 GitHub 检查新版。点「立即更新」后才下载安装包，验签后替换，保留设置和上一版备份。';
+ fixedCopy.push(()=>{box.title=t(tooltip)});
+ box.title=t(tooltip);
  let next='',running=false,terminal=false,seen=0;
  const text={
     current:'已是最新版',offline:'暂时无法连接 GitHub',unconfigured:'请使用 Windows 本地安装版',unpublished:'暂未找到公开更新清单',missing:'发布包暂不可用',manual:'发现新版，请手动升级',busy:'另一处正在更新',
@@ -1348,24 +1663,24 @@ function setupUpdatePanel(){
    const state=info.state;
    box.dataset.state=state;
    if(state==='available'){
-     next=info.id;label.textContent='发现新版 '+info.version;action.textContent='立即更新';
+     next=info.id;setNote(label,'发现新版 '+info.version);setNote(action,'立即更新');
    }else if(state==='updated'){
      terminal=false;action.hidden=false;
-     label.textContent='已更新至 '+info.version+(review.dataset.audit==='trusted'?'':' · 请核对钩子');
-     action.textContent='检查更新';
+     setNote(label,'已更新至 '+info.version+(review.dataset.audit==='trusted'?'':' · 请核对钩子'));
+     setNote(action,'检查更新');
    }else if(state==='switching'||state==='settling'){
-     label.textContent=state==='settling'?'设置保存后将自动刷新':'正在刷新面板…';
-     action.hidden=false;action.disabled=true;action.textContent='刷新中';
+     setNote(label,state==='settling'?'设置保存后将自动刷新':'正在刷新面板…');
+     action.hidden=false;action.disabled=true;setNote(action,'刷新中');
    }else if(state==='refresh'){
-     label.textContent='新版界面暂未加载，请重试';
-     action.hidden=false;action.disabled=false;action.textContent='刷新面板';
+     setNote(label,'新版界面暂未加载，请重试');
+     action.hidden=false;action.disabled=false;setNote(action,'刷新面板');
    }else if(state==='host'||state==='switchPending'){
-     label.textContent=state==='host'?'此安装包与当前插件接口不兼容，已保留原版':'正在核对已安装的版本';
-     action.hidden=false;action.disabled=false;action.textContent=state==='host'?'重新检查':'刷新面板';
+     setNote(label,state==='host'?'此安装包与当前插件接口不兼容，已保留原版':'正在核对已安装的版本');
+     action.hidden=false;action.disabled=false;setNote(action,state==='host'?'重新检查':'刷新面板');
    }else{
-     label.textContent=text[state]||text.offline;
-     if(state==='current')label.textContent='已是最新版 '+info.version;
-     action.textContent=['current','unconfigured'].includes(state)?'检查更新':'重新检查';
+     setNote(label,text[state]||text.offline);
+     if(state==='current')setNote(label,'已是最新版 '+info.version);
+     setNote(action,['current','unconfigured'].includes(state)?'检查更新':'重新检查');
      if(state==='recovery'){terminal=true;action.hidden=true}
    }
  }
@@ -1380,12 +1695,12 @@ function setupUpdatePanel(){
    if(!visible()||running||terminal||viewState)return;
    const id=next;if(install&&!id)return;
    if(install&&editing()){
-     label.textContent='设置正在保存，请稍后再点更新';return;
+     setNote(label,'设置正在保存，请稍后再点更新');return;
    }
    running=true;action.disabled=true;clearTimeout(updateTimer);
    box.hidden=false;box.dataset.state='working';
-   label.textContent=install?'正在下载、验签并安装…':'正在检查 GitHub 更新…';
-   action.textContent=install?'更新中':'检查中';
+   setNote(label,install?'正在下载、验签并安装…':'正在检查 GitHub 更新…');
+   setNote(action,install?'更新中':'检查中');
    try{
      await connect();
      const reply=await rpc('tools/call',{name:install?'install_update':'check_update',arguments:install?{id}:{}},install?138000:45000);
@@ -1393,7 +1708,7 @@ function setupUpdatePanel(){
      const result=reply.structuredContent;
      if(ended||viewState)return;
      if(result.state==='updated'||result.state==='switchPending'){
-       label.textContent='正在切换到新版…';
+       setNote(label,'正在切换到新版…');
        for(let n=0;n<14&&!ended&&!viewState&&visibleBuild!==result.version;n++){
          await sync();
          if(visibleBuild!==result.version)await new Promise(done=>setTimeout(done,150));
@@ -1413,7 +1728,7 @@ function setupUpdatePanel(){
    if(!event.isTrusted||running||ended)return;
    if(['switchPending','refresh'].includes(box.dataset.state)){
      failedView='';viewState='';
-     action.disabled=true;label.textContent='正在刷新面板…';
+     action.disabled=true;setNote(label,'正在刷新面板…');
      sync().then(ok=>{
        if(ended||viewState)return;
        action.disabled=false;
