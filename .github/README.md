@@ -1,6 +1,6 @@
 # 工作状态监视 · Codex Status Monitor
 
-**原作者 VinCL**　·　Windows x64　·　Codex 本地插件　·　v0.1.21 Beta
+**原作者 VinCL**　·　Windows x64　·　Codex 本地插件　·　v0.1.22 Beta
 
 **Codex 开工，小柴敲键盘。** 🐾 你安心写文档、剪视频，偶尔瞄一眼桌面，就知道它还在忙，还是已经趴在键盘上打盹。轮到你确认时，它会在头顶举起一块小牌子。
 
@@ -12,7 +12,7 @@
 
 **目前仅提供 Windows x64 版，Mac 版即将推出。**
 
-**[下载 Windows x64 首次安装包](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/codex-status-monitor-0.1.21-windows-x64-setup.zip)**　·　[让 Codex 帮我安装](INSTALL.md#让-codex-帮我安装)　·　[手动安装](INSTALL.md#自己手动安装)　·　[版本说明](https://github.com/VincentLai403/codex-work-status-monitor/releases/tag/v0.1.21)　·　[使用指南](../docs/USAGE.md)
+**[下载 Windows x64 首次安装包](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.22/codex-status-monitor-0.1.22-windows-x64-setup.zip)**　·　[让 Codex 帮我安装](INSTALL.md#让-codex-帮我安装)　·　[手动安装](INSTALL.md#自己手动安装)　·　[历史更新日志](#历史更新日志)　·　[使用指南](../docs/USAGE.md)
 
 [![中文（当前）](images/lang-zh-on.svg)](README.md "中文") [![English](images/lang-en.svg)](README.en.md "English")
 
@@ -78,7 +78,7 @@ https://github.com/VincentLai403/codex-work-status-monitor
 
 ### 自己手动安装
 
-1. **[下载首次安装包](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/codex-status-monitor-0.1.21-windows-x64-setup.zip)**，文件名以 `-windows-x64-setup.zip` 结尾。按[安装与校验说明](INSTALL.md#核对首次安装包)核对文件后，解压到可写、准备长期保留的位置。压缩包内自带一个 **工作状态监视** 文件夹。
+1. **[下载首次安装包](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.22/codex-status-monitor-0.1.22-windows-x64-setup.zip)**，文件名以 `-windows-x64-setup.zip` 结尾。按[安装与校验说明](INSTALL.md#核对首次安装包)核对文件后，解压到可写、准备长期保留的位置。压缩包内自带一个 **工作状态监视** 文件夹。
 2. **复制文件夹路径。** 打开「工作状态监视」，确认 `.agents`、`docs`、`plugins` 和 `README.md` 在同一层，点资源管理器地址栏复制完整路径。解压软件多套了一层时，选里面的「工作状态监视」。
 3. **添加插件市场。** 打开 Codex 的「插件 → 添加 → 添加插件市场」。在「来源」粘贴刚才的文件夹路径，「Git 引用」和「稀疏路径」都留空，然后点「添加市场」。此处请选择解压后的目录，不能填 ZIP 路径。
 4. **安装插件。** 在「工作状态 · 本地插件」中找到「工作状态监视」，点「安装」。请保留解压出来的文件夹，后续更新还会用到它。
@@ -105,15 +105,15 @@ https://github.com/VincentLai403/codex-work-status-monitor
 
 ![模拟发现后续版本，插件标题右侧显示立即更新按钮](images/update.png)
 
-*图中的 0.1.22 是模拟的下一版，仅用于演示更新入口。*
+*图中以从 0.1.21 升级到 0.1.22 为例，演示更新入口。*
 
 插件核验签名和文件后备份旧版，再安装并刷新原面板。若出现「刷新面板」，点击重试。已保存的图片、位置和偏好会保留。钩子变更时，请自行重新审核。遇到不兼容的包会保留原版。详见[更新、校验与故障处理](../docs/USAGE.md#从-github-更新)。
 
 ## 使用前值得知道
 
-- **任务结束了，柴犬还在打字？** 先看看其他对话和子任务。如果停止通知和同一轮的结束记录都缺失，旧状态可能保留到**该任务开始约两小时后**。真正超过两小时的任务也可能提前停止计数。请以 Codex 显示的状态为准。[查看例子](../docs/USAGE.md#任务结束后柴犬还在打字)
+- **任务结束了，柴犬还在打字？** 先看看其他对话和子任务。重开 Codex 时，插件会清理已确认退出的进程留下的任务。若缺少结束信号且无法确认原进程已退出，旧状态可能保留到**该任务开始约两小时后**。真正超过两小时的任务也可能提前停止计数。请以 Codex 显示的状态为准。[查看例子](../docs/USAGE.md#任务结束后柴犬还在打字)
 - **提醒有边界。** 快速点击、键盘跳过或多条提问并存时，提醒可能延迟消失。普通 ChatGPT 聊天的任务联动尚未验证。
-- **本机数据。** 桌面服务在本机读取任务状态，按需匹配活跃任务新增的提问与回答标志。空闲常驻显示和单项待答时，可通过 Windows 辅助功能识别前台 Codex 的选档或「跳过」按钮。插件不会代点、代审批或保存对话正文。更新请求不附带对话、图片或个人设置。[数据范围](../docs/USAGE.md#真实任务与数据)
+- **本机数据。** 插件在本机记录关联的 Codex 进程编号和启动时间，用于核对任务状态。桌面服务按需匹配活跃任务新增的提问与回答标志。空闲常驻显示和单项待答时，可通过 Windows 辅助功能识别前台 Codex 的选档或「跳过」按钮。插件不会代点、代审批或保存对话正文。更新请求不附带对话、图片或个人设置。[数据范围](../docs/USAGE.md#真实任务与数据)
 - **停用或卸载。** 在 Codex 的插件管理里找到「工作状态监视」，按需停用或卸载。已解压的来源目录和本地偏好可能仍保留，含个人图片的数据库请勿公开上传。
 
 ## 🧡 一起把小柴照顾好
@@ -121,3 +121,11 @@ https://github.com/VincentLai403/codex-work-status-monitor
 [反馈问题](https://github.com/VincentLai403/codex-work-status-monitor/issues/new?template=bug.yml)　·　[提个建议](https://github.com/VincentLai403/codex-work-status-monitor/issues/new?template=feature.yml)　·　[开发与验证](../docs/DEVELOPMENT.md)　·　[提交改动](CONTRIBUTING.md)　·　[安全反馈](SECURITY.md)
 
 独立社区项目，由 **VinCL** 创作，与 OpenAI 无官方隶属关系。代码采用 [MIT 许可证](../LICENSE)，分发时保留版权和许可声明。**柴犬形象单独授权**，仅限随本插件及仍作为本插件维护的改版使用和分发。改动素材请注明修改者与主要改动。其他用途请先看[素材授权](../ARTWORK.md)，再[申请额外授权](https://github.com/VincentLai403/codex-work-status-monitor/issues/new?template=artwork.yml)。[第三方声明](../plugins/status-icon/desktop/vendor/LICENSE.txt)
+
+## 历史更新日志
+
+| 版本 | 更新内容 |
+| --- | --- |
+| **v0.1.22 Beta** | **重开 Codex 后，小柴能及时休息了。** 修复任务中断后漏收结束通知、重开后仍显示工作的问题。插件会核对原来的 Codex 进程，只清理确认失效的任务记录。其他对话和子任务仍在运行时，小柴会继续工作。 |
+| **v0.1.21 Beta** | **新增中文和英文切换。** 在顶部开关旁选择语言，重新打开面板会记住选择。内置提醒随语言切换，自定义提醒保持原文。中英文指南配有对应的界面截图。 |
+| **v0.1.20 Beta** | **首次公开发布。** 在 Windows 桌面显示 Codex 的工作、空闲和等待确认状态。默认使用键盘柴犬，支持自定义图片或 GIF、提醒文字和颜色，可分别设置加速、推理强度与并行标记。支持在面板内检查并安装签名更新。 |

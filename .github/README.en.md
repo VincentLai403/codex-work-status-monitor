@@ -1,6 +1,6 @@
 # Codex Status Monitor
 
-**Created by VinCL** · Windows x64 · Local plugin for Codex · v0.1.21 Beta
+**Created by VinCL** · Windows x64 · Local plugin for Codex · v0.1.22 Beta
 
 **When Codex gets to work, your Shiba starts typing.** 🐾 Keep writing or editing your video. A quick glance at your desktop tells you whether Codex is busy or your Shiba is napping on the keyboard. When Codex needs your input, a little sign pops up above the icon.
 
@@ -12,7 +12,7 @@
 
 **Available for Windows x64. A Mac version is coming soon.**
 
-**[Download for Windows x64](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/codex-status-monitor-0.1.21-windows-x64-setup.zip)** · [Ask Codex to install it](INSTALL.en.md#ask-codex-to-install-it) · [Install manually](INSTALL.en.md#install-manually) · [Release notes](https://github.com/VincentLai403/codex-work-status-monitor/releases/tag/v0.1.21) · [User guide (Chinese)](../docs/USAGE.md)
+**[Download for Windows x64](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.22/codex-status-monitor-0.1.22-windows-x64-setup.zip)** · [Ask Codex to install it](INSTALL.en.md#ask-codex-to-install-it) · [Install manually](INSTALL.en.md#install-manually) · [Version history](#version-history) · [User guide (Chinese)](../docs/USAGE.md)
 
 [![中文](images/lang-zh.svg)](README.md "中文") [![English (current)](images/lang-en-on.svg)](README.en.md "English")
 
@@ -78,7 +78,7 @@ If your device policy restricts automated installation, follow the manual instru
 
 ### Install manually
 
-1. **[Download the first-time installation ZIP](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/codex-status-monitor-0.1.21-windows-x64-setup.zip)** ending in `-windows-x64-setup.zip`. [Verify the checksum](INSTALL.en.md#verify-the-download), then extract it to a writable location you can keep. It contains a single folder named **工作状态监视**.
+1. **[Download the first-time installation ZIP](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.22/codex-status-monitor-0.1.22-windows-x64-setup.zip)** ending in `-windows-x64-setup.zip`. [Verify the checksum](INSTALL.en.md#verify-the-download), then extract it to a writable location you can keep. It contains a single folder named **工作状态监视**.
 2. **Copy the folder path.** Open **工作状态监视**. Look for `.agents`, `docs`, `plugins`, and `README.md` together. Copy this folder's full path from the File Explorer address bar. If your extractor created an extra outer folder, use the inner **工作状态监视** folder.
 3. **Add a marketplace.** In Codex, open **Plugins → Add → Add plugin marketplace**. Paste the folder path into **Source**. Leave **Git ref** and **Sparse paths** blank. Select **Add marketplace**. Use the extracted folder path here. A ZIP path will not work.
 4. **Install the plugin.** Find **工作状态监视** in **工作状态 · 本地插件** and select **Install**. Keep the extracted folder for future updates.
@@ -105,15 +105,15 @@ The plugin periodically checks this repository's GitHub Releases for a signed up
 
 ![Update button beside the panel title](images/update-en.png)
 
-*The update shown here is a simulation. Version 0.1.22 is an example.*
+*This example shows where to update from 0.1.21 to 0.1.22.*
 
 The plugin verifies the signature and files, backs up the installed version, installs the update, and refreshes the open panel. If **Refresh panel** (刷新面板) appears, select it to retry. Saved images, position, and preferences carry over. Review any changed hooks yourself. Incompatible packages leave your current version in place. [Update details and troubleshooting](INSTALL.en.md#updates-and-troubleshooting)
 
 ## Good to know
 
-- **Still typing after a task ends?** Check other chats and subtasks first. If both the stop notification and the matching end record are missing, the icon may stay busy until about **two hours after the task started**. A task running longer than two hours may also stop being counted early. Use Codex to confirm the actual task state.
+- **Still typing after a task ends?** Check other chats and subtasks first. After a restart, the plugin clears entries for Codex processes it can confirm have exited. If end events are missing and the plugin cannot confirm that the original process has exited, the icon may stay busy until about **two hours after the task started**. A task running longer than two hours may also stop being counted early. Use Codex to confirm the actual task state.
 - **Alerts can linger.** A quick click, a keyboard shortcut to skip a question, or several questions at once can delay dismissal. Task tracking in regular ChatGPT chats has not been verified.
-- **Local data.** The desktop service reads task status locally. When needed, it matches new question and answer events for active tasks. It can use Windows accessibility APIs to read the effort selector in the foreground Codex window while idle with a persistent indicator, or the Skip button for a single pending question. It does not click, approve requests, or save conversation text. Update requests do not include conversations, images, or personal settings. [Data handling details (Chinese)](../docs/USAGE.md#真实任务与数据)
+- **Local data.** The plugin stores the associated Codex process ID and start time locally to check task status. When needed, it matches new question and answer events for active tasks. It can use Windows accessibility APIs to read the effort selector in the foreground Codex window while idle with a persistent indicator, or the Skip button for a single pending question. It does not click, approve requests, or save conversation text. Update requests do not include conversations, images, or personal settings. [Data handling details (Chinese)](../docs/USAGE.md#真实任务与数据)
 - **Disable or uninstall.** Find **工作状态监视** in Codex plugin management. Disabling or uninstalling the plugin can leave the extracted folder and local preferences in place. Keep any database containing personal images private.
 
 ## 🧡 Help look after the Shiba
@@ -121,3 +121,11 @@ The plugin verifies the signature and files, backs up the installed version, ins
 [Report a bug](https://github.com/VincentLai403/codex-work-status-monitor/issues/new?template=bug.yml) · [Suggest a feature](https://github.com/VincentLai403/codex-work-status-monitor/issues/new?template=feature.yml) · [Development guide](../docs/DEVELOPMENT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 **VinCL** created this independent community project. It is unaffiliated with OpenAI. The code uses the [MIT License](../LICENSE). Keep the copyright and license notices when distributing it. **The Shiba artwork has a separate license** for use and distribution with this plugin and versions maintained as modifications of it. Retain the artwork license and original credit. If you change the artwork, credit the person who changed it and describe the main changes. For other uses, read the [artwork terms (Chinese)](../ARTWORK.md) and [request permission](https://github.com/VincentLai403/codex-work-status-monitor/issues/new?template=artwork.yml). [Third-party notices](../plugins/status-icon/desktop/vendor/LICENSE.txt)
+
+## Version history
+
+| Version | What changed |
+| --- | --- |
+| **v0.1.22 Beta** | **Fixed a stuck busy indicator after restarting Codex.** If an interrupted task never sent a stop event, the plugin now checks whether its original Codex process has exited. It removes only confirmed stale entries. Other active chats and subtasks still count. |
+| **v0.1.21 Beta** | **Added Chinese and English language controls.** Choose a language next to the on/off switch. The panel remembers your choice. Built-in alerts follow the selected language, and custom messages keep their original text. Each guide now has matching screenshots. |
+| **v0.1.20 Beta** | **First public release for Windows.** The desktop icon shows when Codex is working, idle, or waiting for confirmation. Keep the default keyboard Shiba or use your own image or GIF. Customize alert text and colors, configure the speed, reasoning effort, and parallel task indicators independently, and install signed updates from the panel. |

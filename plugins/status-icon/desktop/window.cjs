@@ -223,4 +223,60 @@ function create(title){
  }
  return {present,hide,close,lock,pump,cursor,get pressed(){return !!pressed},get dragging(){return !!drag},get hwnd(){return hwnd}};
 }
-module.exports={liveChannel,native,location,acquire,area,windowName,create,place,normalized};
+// On a hook start, identify only the Codex host in our own parent chain.
+// A shell running the hook is short-lived and MUST NOT count as the owner.
+// Keep the process creation time with its PID to detect Windows PID reuse.
+let hostApi;
+function hostProcess(pid,ancestry=false){
+ if(!Number.isInteger(pid)||pid<=0||pid>=0xffffffff)return;
+ hostApi??={
+   open:kernel.func('uintptr_t OpenProcess(uint32_t,int,uint32_t)'),
+   times:kernel.func('int GetProcessTimes(uintptr_t,void*,void*,void*,void*)'),
+   image:kernel.func('int QueryFullProcessImageNameW(uintptr_t,uint32_t,void*,void*)')
+ };
+ // Limited query + zero-time wait. No VM access or process control.
+ const h=hostApi.open(0x101000,0,pid);
+ if(!h)return native.GetLastError()===87?null:undefined;
+ try{
+   const wait=native.WaitForSingleObject(h,0);
+   if(wait===0)return null;
+   if(wait!==258)return;
+   const t=Buffer.alloc(8);
+   if(!hostApi.times(h,t,Buffer.alloc(8),Buffer.alloc(8),Buffer.alloc(8)))return;
+   const born=t.readBigUInt64LE();
+   if(!born)return;
+   const result={born,key:pid+'-'+born.toString(16)};
+   if(!ancestry)return result;
+   const buf=Buffer.alloc(4096),size=new Uint32Array([buf.length/2]);
+   if(!hostApi.image(h,0,buf,size))return;
+   const exe=require('node:path').win32.basename(buf.toString('utf16le',0,size[0]*2)).toLowerCase();
+   if(exe==='codex.exe')return {...result,host:true};
+   if(!['cmd.exe','pwsh.exe','powershell.exe','node.exe','sh.exe','bash.exe'].includes(exe))return;
+   // Windows x64 PROCESS_BASIC_INFORMATION.InheritedFromUniqueProcessId.
+   hostApi.info??=ffi.load('ntdll.dll').func('int32_t NtQueryInformationProcess(uintptr_t,uint32_t,void*,uint32_t,void*)');
+   const info=Buffer.alloc(48);
+   if(hostApi.info(h,0,info,info.length,null)!==0)return;
+   return {...result,parent:Number(info.readBigUInt64LE(40))};
+ }finally{native.CloseHandle(h)}
+}
+function taskHost(){
+ try{
+   let pid=process.ppid,child=hostProcess(process.pid)?.born;
+   if(!child)return;
+   for(let depth=0;depth<5&&pid;depth++){
+     const row=hostProcess(pid,true);
+     if(!row||row.born>child)return;
+     if(row.host)return row.key;
+     child=row.born;pid=row.parent;
+   }
+ }catch{/* A missing or inaccessible parent is not proof of termination. */}
+}
+// True only on conclusive evidence. A denied query keeps the existing task.
+function hostExited(key){
+ if(!/^[1-9]\d{0,9}-[1-9a-f][0-9a-f]{0,15}$/.test(key))return false;
+ try{
+   const row=hostProcess(Number(key.split('-')[0]));
+   return row===null||(!!row&&row.key!==key);
+ }catch{return false}
+}
+module.exports={taskHost,hostExited,liveChannel,native,location,acquire,area,windowName,create,place,normalized};

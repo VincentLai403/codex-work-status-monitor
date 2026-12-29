@@ -28,7 +28,7 @@ https://github.com/VincentLai403/codex-work-status-monitor
 
 ### 自己手动安装
 
-1. **[下载首次安装包](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/codex-status-monitor-0.1.21-windows-x64-setup.zip)**，文件名以 `-windows-x64-setup.zip` 结尾。选一个可写、便于长期保留的位置，点「解压到当前文件夹」。压缩包自带 **工作状态监视** 文件夹。
+1. **[下载首次安装包](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.22/codex-status-monitor-0.1.22-windows-x64-setup.zip)**，文件名以 `-windows-x64-setup.zip` 结尾。选一个可写、便于长期保留的位置，点「解压到当前文件夹」。压缩包自带 **工作状态监视** 文件夹。
 2. 打开这个文件夹。看到 `.agents`、`docs`、`plugins` 和 `README.md` 在同一层时，点一下资源管理器地址栏，复制这个文件夹的完整路径。如果解压软件多套了一层，继续点进里面的「工作状态监视」。
 3. 在 Codex 打开 **插件 → 添加 → 添加插件市场**。按下表填写，再点「添加市场」。
 4. 在 **工作状态 · 本地插件** 中找到 **工作状态监视**，点「安装」。请保留解压出的文件夹，后续更新会用到它。
@@ -42,10 +42,10 @@ https://github.com/VincentLai403/codex-work-status-monitor
 选这个文件夹即可，别再进入里面的 `plugins`。本包按本地插件市场组织，请勿把 ZIP 路径填入「来源」，也不用点「上传插件压缩包」。
 ## 核对首次安装包
 
-下载 [SHA256SUMS.txt](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/SHA256SUMS.txt)，在下载目录的 PowerShell 中执行以下命令。与清单中**同名文件**的 SHA-256 对照，忽略字母大小写。不一致时请停止安装。
+下载 [SHA256SUMS.txt](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.22/SHA256SUMS.txt)，在下载目录的 PowerShell 中执行以下命令。与清单中**同名文件**的 SHA-256 对照，忽略字母大小写。不一致时请停止安装。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.21-windows-x64-setup.zip"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.22-windows-x64-setup.zip"
 ```
 
 解压到当前文件夹后，示例结构如下。这里的盘符和上级目录可自行选择。

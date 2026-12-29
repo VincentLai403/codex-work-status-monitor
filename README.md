@@ -1,6 +1,6 @@
 # 工作状态监视 · Codex Status Monitor
 
-**原作者 VinCL**　·　0.1.21 Beta　·　Windows x64　·　[代码许可](LICENSE)　·　[柴犬素材授权](ARTWORK.md)
+**原作者 VinCL**　·　0.1.22 Beta　·　Windows x64　·　[代码许可](LICENSE)　·　[柴犬素材授权](ARTWORK.md)
 
 **代码按 MIT 开源。柴犬形象仅授权用于《工作状态监视》本身。** 在其他项目复用代码时，请换成自己的形象，或另行取得素材授权。
 
@@ -12,7 +12,7 @@
 
 这是 VinCL 制作的独立社区插件，与 OpenAI 没有官方隶属关系。它跟随本机 Codex 任务事件。普通 ChatGPT 聊天、网页和手机上的活动不在已验证范围内。
 
-> **已知限制**　如果停止通知和同一轮的结束记录都缺失，任务结束后柴犬可能还在打字。旧记录从该任务开始算起，约两小时后过期。[如何判断任务是否结束](docs/USAGE.md#任务结束后柴犬还在打字)
+> **已知限制**　如果没有收到任务结束信号，也无法确认原 Codex 进程已退出，任务结束后柴犬可能还在打字。旧记录从该任务开始算起，约两小时后过期。[如何判断任务是否结束](docs/USAGE.md#任务结束后柴犬还在打字)
 
 **审核按钮显示「待核实」？** 本版兼容 Codex 从本地副本启动的情况。若未跳转，打开「插件 → 工作状态监视 → 钩子」核对，再回面板点「刷新连接」。
 
@@ -20,19 +20,19 @@
 
 点面板顶部「关闭 / 开启」旁的 **English** 或 **中文** 即可切换语言。插件记住你的选择，不改动自定义提醒文字。
 
-Select **English** next to **关闭 / 开启** at the top of the panel. Select **中文** to switch back. The plugin remembers your choice. [English guide](https://github.com/VincentLai403/codex-work-status-monitor/blob/v0.1.21/.github/README.en.md) · [Installation and verification](https://github.com/VincentLai403/codex-work-status-monitor/blob/v0.1.21/.github/INSTALL.en.md)
+Select **English** next to **关闭 / 开启** at the top of the panel. Select **中文** to switch back. The plugin remembers your choice. [English guide](https://github.com/VincentLai403/codex-work-status-monitor/blob/v0.1.22/.github/README.en.md) · [Installation and verification](https://github.com/VincentLai403/codex-work-status-monitor/blob/v0.1.22/.github/INSTALL.en.md)
 
 ## 第一次安装
 
 1. 在 Windows x64 上准备支持本地插件的 Codex 和 [Node.js](https://nodejs.org/) 24。用终端运行 `node --version` 确认可用。桌面图标需要 Windows x64，其他平台仅提供面板，未做完整兼容验证。
-2. 在项目的 [Releases](https://github.com/VincentLai403/codex-work-status-monitor/releases) 页面找到这个版本，下载本地安装包 `codex-status-monitor-0.1.21-windows-x64-setup.zip`。完整解压到可写、准备长期保留的位置。打开解压出来的「工作状态监视」文件夹。选择同时含有 `.agents`、`plugins` 和本说明的文件夹。要在面板内安装以后的更新，请使用专用的 Windows 安装包。源码目录含开发文件，需要手动升级。
+2. 在项目的 [Releases](https://github.com/VincentLai403/codex-work-status-monitor/releases) 页面找到这个版本，下载本地安装包 `codex-status-monitor-0.1.22-windows-x64-setup.zip`。完整解压到可写、准备长期保留的位置。打开解压出来的「工作状态监视」文件夹。选择同时含有 `.agents`、`plugins` 和本说明的文件夹。要在面板内安装以后的更新，请使用专用的 Windows 安装包。源码目录含开发文件，需要手动升级。
 3. 在 Codex 打开「插件 → 添加 → 添加插件市场」，把上一步目录的完整路径填入「来源」。「Git 引用」和「稀疏路径」留空。在「工作状态 · 本地插件」下找到「工作状态监视」，核对来源后安装。
 4. 打开插件面板，先在「状态模拟」中切换空闲和工作。**模拟只改变预览。** 右侧外观设置会同步到桌面。新安装默认使用键盘柴犬，可以直接拖动。
 
 如需校验下载文件，在下载目录打开 PowerShell，运行下面的命令，将结果与发布页所附 `SHA256SUMS.txt` 中对应文件的一行核对。若不一致，请停止安装。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.21-windows-x64-setup.zip"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.22-windows-x64-setup.zip"
 ```
 
 ## 让柴犬跟着真实任务动起来
@@ -52,7 +52,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.21-windo
 
 ## 权限和隐私
 
-- **本机数据**　插件保存显示设置、图片副本、任务时间、标识摘要和档位等必要信息。事件处理和图片解码在本机进行。插件自身不上传用户图片、对话或凭据，不代为回答或审批。
+- **本机数据**　插件保存显示设置、图片副本、任务时间、标识摘要和档位等必要信息。关联的 Codex 进程编号与启动时间仅用于本机状态核对。事件处理和图片解码在本机进行。插件自身不上传用户图片、对话或凭据，不代为回答或审批。
 - **会话记录**　插件可只读查询本机任务元数据和模型偏好，并在内存中检查活动会话记录里的结构化标志，包括轮次、选档、提问、回答、任务完成和中断。不会把对话正文、命令参数或工具结果写进插件数据库。
 - **系统辅助功能**　空闲常驻展示时可读取前台 Codex 选档按钮。只有一项对话提问待答时可检测「跳过」按钮和主键点击。不会代点或读取输入框正文。快速点击、键盘跳过、多项提问及部分客户端可能无法识别。
 - **桌面组件**　随包提供 Windows x64 原生模块及[第三方声明](plugins/status-icon/desktop/vendor/LICENSE.txt)。插件服务负责绘图，无须额外的常驻桌面程序、管理员权限或开机启动项。详情见[数据范围](docs/USAGE.md#真实任务与数据)。
@@ -75,7 +75,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.21-windo
 
 **面板能打开，柴犬一直睡觉？** 检查右上角桌面开关、透明度与钩子审核状态，再从本机 Codex 发起新任务。之前已经开始的任务不一定能补录。
 
-**工作结束了，怎么还在打字？** 先看 Codex 的其他对话和子任务是否还在运行。若确实都已结束，插件可能漏收了停止通知。它会尝试核对同一轮的完成或中断记录。两种信号都缺失时，旧记录可能保留至该任务开始约两小时后。运行超过两小时的任务也可能提前停止计数。请以 Codex 中的实际任务状态为准。
+**工作结束了，怎么还在打字？** 先看 Codex 的其他对话和子任务是否还在运行。若确实都已结束，插件可能漏收了停止通知。它会尝试核对同一轮的完成或中断记录。重开后还会核对原来的 Codex 进程。若缺少结束信号且无法确认进程已退出，旧记录可能保留至该任务开始约两小时后。运行超过两小时的任务也可能提前停止计数。请以 Codex 中的实际任务状态为准。
 
 **换档后颜色没有变？** 工作时跟随任务。空闲时把推理条设为「常驻」，保持 Codex 在前台。无法识别时保留上一次有效颜色，首次没有有效档位时暂不画条。
 
@@ -88,3 +88,11 @@ Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.21-windo
 柴犬形象、动画及相关演示采用[单独的素材授权](ARTWORK.md)。如需在插件之外使用，请参见[如何申请额外授权](ARTWORK.md#如何申请额外授权)。第三方组件保留自己的许可和署名。
 
 [更新记录](CHANGELOG.md) · [使用与故障排查](docs/USAGE.md) · [本地测试与打包](docs/DEVELOPMENT.md)
+
+## 历史更新日志
+
+| 版本 | 更新内容 |
+| --- | --- |
+| **v0.1.22 Beta** | **重开 Codex 后，小柴能及时休息了。** 修复任务中断后漏收结束通知、重开后仍显示工作的问题。插件会核对原来的 Codex 进程，只清理确认失效的任务记录。其他对话和子任务仍在运行时，小柴会继续工作。 |
+| **v0.1.21 Beta** | **新增中文和英文切换。** 在顶部开关旁选择语言，重新打开面板会记住选择。内置提醒随语言切换，自定义提醒保持原文。中英文指南配有对应的界面截图。 |
+| **v0.1.20 Beta** | **首次公开发布。** 在 Windows 桌面显示 Codex 的工作、空闲和等待确认状态。默认使用键盘柴犬，支持自定义图片或 GIF、提醒文字和颜色，可分别设置加速、推理强度与并行标记。支持在面板内检查并安装签名更新。 |

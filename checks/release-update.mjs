@@ -28,7 +28,7 @@ for(const name of entries){
  if(name!=='plugins/status-icon/update-key.json')fs.copyFileSync(path.join(original,name),to,fs.constants.COPYFILE_EXCL);
 }
 const project=JSON.parse(readFileSync(path.join(root,'plugins/status-icon/plugin.json'),'utf8'));
-assert.equal(project.version,'0.1.21');
+assert.equal(project.version,'0.1.22');
 assert.equal(JSON.parse(readFileSync(path.join(root,'plugins/status-icon/.codex-plugin/plugin.json'),'utf8')).version,project.version);
 const env={STATUS_ICON_NO_WINDOW:'1',CODEX_HOME:home,TEMP:dir,TMP:dir};
 const marketPath=path.join(root,'.agents/plugins/marketplace.json');
@@ -39,7 +39,7 @@ for(const key of ['PATH','SystemRoot','WINDIR','PATHEXT','COMSPEC','USERPROFILE'
 }
 const {chromium}=createRequire(import.meta.url)(path.join(realpathSync(modules),'playwright'));
 const old=project.version;
-let newer='0.1.22';
+let newer='0.1.23';
 const feed=path.join(dir,'remote-fixture');
 const pointer=path.join(feed,'latest.json');
 let zip=path.join(feed,'codex-status-monitor-'+newer+'-windows-x64.zip');
@@ -100,14 +100,14 @@ const remote=createServer((req,res)=>{
    checks++;
    if(mode==='foreign')return redirect('https://example.invalid/unsigned.json');
    if(mode==='offline'){res.writeHead(503);res.end();return}
-   if(mode==='wrongTag')return redirect('https://github.com'+base+'download/v0.1.23/latest.json');
+   if(mode==='wrongTag')return redirect('https://github.com'+base+'download/v0.1.24/latest.json');
    return redirect('https://github.com'+published+'latest.json');
  }
  if(route==='/github.com'+published+path.basename(zip)){
    packages++;
    return redirect('https://release-assets.githubusercontent.com/hosted/package.zip?temporary=1');
  }
- if(route==='/github.com'+published+'latest.json'||route==='/github.com'+base+'download/v0.1.23/latest.json'){
+ if(route==='/github.com'+published+'latest.json'||route==='/github.com'+base+'download/v0.1.24/latest.json'){
    return redirect('https://release-assets.githubusercontent.com/hosted/latest.json?temporary=1');
  }
  if(route==='/release-assets.githubusercontent.com/hosted/latest.json'&&fs.existsSync(pointer)){

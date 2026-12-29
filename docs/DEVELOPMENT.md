@@ -2,6 +2,10 @@
 
 回到[项目首页](../README.md)。以下步骤适用于源码目录，日常使用者无需执行。建议使用 Windows x64、Node.js 24 和 Python 3.11 或更高版本。打包仅使用 Python 标准库。
 
+## 每次发布前更新历史
+
+在 GitHub 使用的中文首页和英文首页，以及安装包内的项目说明最下方，按版本倒序保留历史更新表。每版新增一行，写清用户能看到的变化、适用场景和重要限制，保留旧版记录。同步更新 `CHANGELOG.md`，核对版本号、示例和下载链接。发布页使用简短标题和五件附件，更新说明集中在项目首页。
+
 ## 快速检查
 
 在项目根目录运行。测试会创建临时数据库，使用独立空目录。请勿把真实插件数据目录用作测试目录。
@@ -38,7 +42,7 @@ node checks/upgrade-install.mjs $exe $work $old $market
 ```
 
 - 桌面测试需要 Windows x64。界面测试还需要本机已安装的 Edge 与 Playwright。桌面用透明测试窗口和模拟输入，不需要移动真实鼠标。任务使用合成事件。
-- 首装测试为每次调用创建独立配置，分别覆盖运行中添加并安装、外部添加来源、外部已安装后由当前服务再次登记。检查原对话和面板、旧版页面入口、图片、设置和初始钩子状态。升级测试接受 0.1.14、0.1.15、0.1.16、0.1.17、0.1.18、0.1.19 或 0.1.20 的完整本地市场目录。
+- 首装测试为每次调用创建独立配置，分别覆盖运行中添加并安装、外部添加来源、外部已安装后由当前服务再次登记。检查原对话和面板、旧版页面入口、图片、设置和初始钩子状态。升级测试接受 0.1.14、0.1.15、0.1.16、0.1.17、0.1.18、0.1.19、0.1.20 或 0.1.21 的完整本地市场目录。
 - 可选演示使用已有的 `sharp` 和 `@napi-rs/canvas`。运行 `node checks/demo.mjs $modules <未使用的输出文件路径>` 可将模拟状态写成 GIF，不读取真实桌面。重建内置动画的 `checks/sprites.mjs` 会改写素材文件，只在独立开发副本中使用。
 - 发布前请在新目录复测下载包，从解压后的本地来源安装，亲自核对所需权限，并检查任务开始、结束、提醒、停用与卸载。集成检查不能替代真实宿主和用户环境的验证。
 
@@ -69,8 +73,8 @@ node checks/sign-release.mjs sign $keyFolder $windowsZip $channel
 
 维护工具核对原清单、只接受更高版本并写入包与签名清单。签名使用 Ed25519，绑定渠道、版本、文件名、长度、压缩包与插件目录摘要。签名工具只在本机创建附件，不会登录 GitHub 或发版。
 
-4. 将对应的 `codex-status-monitor-0.1.21-source.zip` 复制到同一发布目录，再运行 `python checks/first-download.py $channel`。它会核对签名包、生成仅包含一个「工作状态监视」目录的首次安装包和三项 ZIP 校验和。务必使用干净的版本目录。
-5. 在 [Releases](https://github.com/VincentLai403/codex-work-status-monitor/releases) 使用同名版本标签（本版 `v0.1.21`）创建草稿。附件应为 `codex-status-monitor-0.1.21-windows-x64-setup.zip`、`codex-status-monitor-0.1.21-windows-x64.zip`、`codex-status-monitor-0.1.21-source.zip`、`latest.json` 和 `SHA256SUMS.txt`。不要修改签名包、覆盖历史附件或上传私钥。
+4. 将对应的 `codex-status-monitor-0.1.22-source.zip` 复制到同一发布目录，再运行 `python checks/first-download.py $channel`。它会核对签名包、生成仅包含一个「工作状态监视」目录的首次安装包和三项 ZIP 校验和。务必使用干净的版本目录。
+5. 在 [Releases](https://github.com/VincentLai403/codex-work-status-monitor/releases) 使用同名版本标签（本版 `v0.1.22`）创建草稿。附件应为 `codex-status-monitor-0.1.22-windows-x64-setup.zip`、`codex-status-monitor-0.1.22-windows-x64.zip`、`codex-status-monitor-0.1.22-source.zip`、`latest.json` 和 `SHA256SUMS.txt`。不要修改签名包、覆盖历史附件或上传私钥。
 6. 检查草稿内容和附件，在准备正式分发时发布并设为 Latest。GitHub 的草稿和预发布版不进入本渠道。下次发布请升高版本号，用原密钥签名，并使用与清单相符的新标签和附件名。用户无需复制文件或配置更新地址。
 7. 用不带账号凭据的客户端检查公开清单和固定版本附件，验证与本地签名结果一致。第一次正式发布时客户端应提示已是最新版，到下个正式版本才能做真实跨版本升级验收。
 

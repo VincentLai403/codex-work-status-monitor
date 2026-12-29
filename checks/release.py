@@ -34,6 +34,19 @@ def data(f):
 version=data(plugin/'plugin.json')['version']
 assert re.fullmatch(r'\d+\.\d+\.\d+',version)
 assert version==data(plugin/'.codex-plugin/plugin.json')['version']
+# A source ZIP has the packaged README only. A repository build also checks
+# both GitHub homepages, including the order and coverage of earlier releases.
+history=re.findall(r'^## (\d+\.\d+\.\d+)\b',(root/'CHANGELOG.md').read_text('utf-8'),re.M)
+if not history or history[0]!=version or len(set(history))!=len(history):
+    raise ValueError('Update CHANGELOG.md before building '+version)
+pages=[root/'README.md']
+if (root/'.github').is_dir():
+    pages.extend([root/'.github/README.md',root/'.github/README.en.md'])
+for page in pages:
+    section=page.read_text('utf-8').rsplit('\n## ',1)[-1]
+    rows=re.findall(r'^\| \*\*v(\d+\.\d+\.\d+)[^|\n]*\|[ \t]*[^ |\t\n][^\n]*\|$',section,re.M)
+    if rows!=history:
+        raise ValueError('Update version history at the bottom of '+str(page))
 spec=data(root/'.agents/plugins/marketplace.json')
 assert spec['plugins'][0]['source']['path']=='./plugins/status-icon'
 assert spec['plugins'][0]['name']==data(plugin/'plugin.json')['name']=='status-icon'

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "status-icon",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "description": "在 Windows 桌面显示可移动的任务图标，在 Codex 面板调整位置、动效和图片。",
   "author": {
     "name": "VinCL"

@@ -23,7 +23,7 @@ function run(){
  function hideNotice(){if(notice)try{notice.hide()}catch{disposeNotice()}}
  function disposeNotice(){try{notice?.close()}catch{}notice=null}
  const {painter,geometry,hit}=require('./composite.cjs'),paint=painter({reuseOutput:true});
- let db,retry,idle,readQuestions,config,photo=null,imageRev=-1,status,signature='',g,origin,next=0;
+ let db,retry,idle,readQuestions,recover,config,photo=null,imageRev=-1,status,signature='',g,origin,next=0;
  let lastFrame=null,live=null,seen=null,gif=null,gifStart=0;
  let dirty=true,animate=false,fade=0,hold=0,lastTime=0,hot='',nextFrame=0,reassert=0,shown=false,interval=40;
  function poll(now){
@@ -45,6 +45,8 @@ function run(){
        imageRev=ir;
      }
    }
+   // Reconcile before both the idle picker and the pending-question reader.
+   try{recover(now)}catch{/* Retry after contention, without interrupting display. */}
    let due=Infinity;
    if(retry)try{due=retry(now)}catch{/* Keep the last color if the host database is temporarily busy. */}
    if(idle)try{
@@ -152,7 +154,7 @@ function run(){
    return Math.min(noticeDelay,animate?Math.max(1,Math.min(Math.ceil(nextFrame-performance.now()),interaction)):interaction);
  }
  function close(){releases?.close();paint.release?.();photo=gif=null;idle?.close();readQuestions?.close();disposeNotice();try{win.close()}finally{db?.close()}}
- try{db=io.connect();idle=io.idleSelection(db,require('./skip.cjs').picker,()=>{next=0});if(inbox)retry=io.effortRetry(db,inbox)}catch(e){close();throw e}
+ try{db=io.connect();recover=io.recovery(db,api.hostExited);idle=io.idleSelection(db,require('./skip.cjs').picker,()=>{next=0});if(inbox)retry=io.effortRetry(db,inbox)}catch(e){close();throw e}
  if(installedCopy)try{releases=watchReleases(db)}catch{}
  if(questions)try{readQuestions=require('../questions.cjs').monitor(db,questions,io.lease,require('./skip.cjs').watch,io.applyTurnLevel,io.finishTurn)}catch{}
  function step(){

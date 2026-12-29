@@ -28,7 +28,7 @@ Codex needs permission to reach GitHub and work with local files. If a folder wi
 
 ## Install manually
 
-1. [Download the Windows x64 first-time installation ZIP](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/codex-status-monitor-0.1.21-windows-x64-setup.zip). [Verify the download](#verify-the-download) before extracting it.
+1. [Download the Windows x64 first-time installation ZIP](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.22/codex-status-monitor-0.1.22-windows-x64-setup.zip). [Verify the download](#verify-the-download) before extracting it.
 2. Extract the ZIP to a location you can write to and keep. Open **工作状态监视**. If your extraction tool created another outer folder, go one level deeper. Copy the full path of the folder containing `.agents`, `docs`, `plugins`, and `README.md`.
 3. Open **Plugins → Add → Add plugin marketplace** in Codex. Fill in the fields below and select **Add marketplace**.
 4. Under **工作状态 · 本地插件**, find **工作状态监视** and click **Install**. Keep the extracted folder in place for future updates.
@@ -43,10 +43,10 @@ This ZIP contains a local marketplace. Select its root folder. Do not select the
 
 ## Verify the download
 
-Download [SHA256SUMS.txt](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.21/SHA256SUMS.txt) from the same release. In PowerShell, open the folder containing the downloaded ZIP and run this command.
+Download [SHA256SUMS.txt](https://github.com/VincentLai403/codex-work-status-monitor/releases/download/v0.1.22/SHA256SUMS.txt) from the same release. In PowerShell, open the folder containing the downloaded ZIP and run this command.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.21-windows-x64-setup.zip"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\codex-status-monitor-0.1.22-windows-x64-setup.zip"
 ```
 
 Compare the hash with the line for **the exact same filename** in `SHA256SUMS.txt`. Uppercase and lowercase letters are equivalent. If they differ, stop and download the correct files from this project's release page.
@@ -93,6 +93,6 @@ Return to the panel, select **Refresh connection** (刷新连接), and send a ne
 - **Check for updates** (检查更新) looks for the latest signed release. The desktop service can also check while the panel is closed. Only **Update now** (立即更新) starts the package download.
 - Updates verify the publisher's signature and package contents, back up the previous version, and refresh the panel. **Refresh panel** (刷新面板) retries loading the installed version. If a hook needs review, review it yourself.
 - If verification fails, stop and check the download source. An incompatible package leaves your existing installation in place. If an installation check fails, the updater attempts to restore the previous version.
-- If the icon stays busy, check for other active tasks. When both end signals are missing, a stale task can remain visible until about two hours after its start.
+- If the icon stays busy, check for other active tasks. The plugin checks the original Codex process ID and start time locally. If both end signals are missing and the plugin cannot confirm that the process has exited, a stale task can remain visible until about two hours after its start.
 
 [Display settings and privacy (Chinese)](../docs/USAGE.md) · [Report a bug](https://github.com/VincentLai403/codex-work-status-monitor/issues/new?template=bug.yml) · [MIT License](../LICENSE) · [Artwork terms (Chinese)](../ARTWORK.md)

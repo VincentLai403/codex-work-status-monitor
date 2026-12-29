@@ -46,6 +46,78 @@ test('local marketplace, manifests, assets and entry points',()=>{
  assert.equal(load('.mcp.json').mcpServers['status-icon'].command,'node');
  assert.deepEqual(Object.keys(load('hooks/hooks.json').hooks),store.EVENTS);
 });
+
+test('cold restart recovers a missing Stop even when the resumed turn has a different ID',t=>{
+ let db;t.after(()=>db?.close());fixture(t);
+ const now=Date.now(),old=()=> 'old';
+ store.record(event('UserPromptSubmit','chat','A'),now,old);
+ store.record({...event('PermissionRequest','chat','A'),tool_use_id:'pending'},now+1);
+ store.record(event('Stop','chat','B'),now+500);
+ db=store.connect();
+ assert.equal(store.status(db,now+1000).waiting,true);
+ store.put(db,'image','saved');store.put(db,'language','en');
+ const recover=store.recovery(db,owner=>owner==='old');
+ recover(now+1000);
+ const state=store.status(db,now+1000);
+ assert.equal(state.state,'idle');assert.equal(state.waiting,false);
+ assert.equal(state.signal.current,false);
+ assert.equal(db.prepare('SELECT COUNT(*) n FROM waits').get().n,0);
+ assert.equal(db.prepare("SELECT COUNT(*) n FROM meta WHERE k LIKE 'host:%' OR k LIKE 'signal:%'").get().n,0);
+ assert.equal(store.get(db,'image'),'saved');assert.equal(store.get(db,'language'),'en');
+ let reads=0;
+ const idle=store.idleSelection(db,()=>({read(){reads++;return true}}));
+ idle(now+1001,true);assert.equal(reads,1);idle.close();
+});
+test('periodic recovery checks each owner once, preserves long tasks, children and unknown owners',t=>{
+ let db;t.after(()=>db?.close());fixture(t);db=store.connect();
+ const now=Date.now();
+ for(const [sid,host] of [['one','gone'],['two','gone'],['long','alive'],['legacy',undefined],['denied','denied']]){
+   store.record(event('UserPromptSubmit',sid),now,()=>host);
+ }
+ store.record(event('SubagentStart','one','turn1','child'),now,()=>'alive');
+ const calls=[];let ended=false;
+ const recover=store.recovery(db,key=>{
+   calls.push(key);if(key==='denied')throw Error('no access');return ended&&key==='gone';
+ });
+ recover(now);assert.equal(calls.length,3);
+ ended=true;recover(now+2500);assert.equal(calls.length,3);
+ assert.equal(store.status(db,now+2500).active,6);
+ recover(now+3100);assert.equal(calls.length,6);
+ assert.equal(store.status(db,now+3100).active,4);
+ recover(now+store.lease-1);assert.equal(store.status(db,now+store.lease-1).active,4);
+ store.record(event('SubagentStop','one','later','child'),now+store.lease-1);
+ assert.equal(store.status(db,now+store.lease-1).active,3);
+ recover(now+store.lease+4000);
+ assert.equal(store.status(db,now+store.lease+4000).state,'idle');
+ assert.equal(db.prepare("SELECT count(*) n FROM meta WHERE k LIKE 'host:%'").get().n,0);
+});
+test('handoff race never clears a new prompt or the same voice turn taken over by another host',t=>{
+ let db;t.after(()=>db?.close());fixture(t);db=store.connect();
+ const now=Date.now(),start=event('UserPromptSubmit','same','A');
+ store.record(start,now,()=>'old');
+ store.record({...event('PermissionRequest','same','A'),tool_use_id:'wait'},now+1);
+ store.record(event('UserPromptSubmit','different','A'),now,()=>'old');
+ store.recovery(db,()=>{
+   store.record(start,now+200,()=>'new');
+   store.record(event('UserPromptSubmit','different','B'),now+200,()=>'new');
+   return true;
+ })(now+300);
+ assert.equal(store.status(db,now+301).active,2);assert.equal(store.status(db,now+301).waiting,true);
+ store.record(event('Stop','different','A'),now+400);
+ assert.equal(store.status(db,now+401).active,2);
+ store.record(event('Stop','same','A'),now+500);
+ store.record(event('SessionEnd','different'),now+500);
+ assert.equal(db.prepare("SELECT count(*) n FROM meta WHERE k LIKE 'host:%'").get().n,0);
+});
+test('a replacement task without host info cannot inherit the previous process',t=>{
+ let db;t.after(()=>db?.close());fixture(t);db=store.connect();const now=Date.now();
+ store.record(event('UserPromptSubmit','same','A'),now,()=>'old');
+ store.record({...event('UserPromptSubmit','same','B'),host:'old',pid:12},now+10,()=>{throw Error('unknown')});
+ store.recovery(db,()=>true)(now+1000);
+ assert.equal(store.status(db,now+1000).active,1);
+ assert.equal(db.prepare("SELECT count(*) n FROM meta WHERE k LIKE 'host:%'").get().n,0);
+});
+
 test('one task stopping does not reset other threads or agents',t=>{
  fixture(t);const db=store.connect();
  const state=()=>store.status(db);

@@ -95,6 +95,7 @@ function observe(db,e,name,session,turn,time){
 // Cleanup stays inside the same write transaction as the matching event.
 function reconcile(db,time){
   db.prepare('DELETE FROM tasks WHERE t<?').run(time-lease);
+  db.exec("DELETE FROM meta WHERE k LIKE 'host:%' AND NOT EXISTS(SELECT 1 FROM tasks WHERE 'host:'||session||':'||actor=meta.k)");
   db.exec("DELETE FROM meta WHERE k LIKE 'signal:%' AND NOT EXISTS(SELECT 1 FROM tasks WHERE 'signal:'||session=meta.k)");
   db.exec("DELETE FROM waits WHERE NOT EXISTS(SELECT 1 FROM tasks t WHERE t.session=waits.session AND t.actor=waits.actor AND t.turn=waits.turn)");
   rememberActive(db,time);
@@ -111,7 +112,48 @@ function finishTurn(db,session,start,turn,now){
     return true;
   });
 }
-function record(e, time=Date.now()) {
+// Track the exact Codex instance, not the transient shell or the display
+// process. Never take process identifiers from hook input or the environment.
+function taskHost(){
+  if(process.platform==='win32'&&process.arch==='x64'){
+    try{return require('./desktop/window.cjs').taskHost()}catch{}
+  }
+}
+function bindHost(db,session,actor,owner){
+  const k='host:'+session+':'+actor;
+  if(owner)put(db,k,owner);
+  else db.prepare('DELETE FROM meta WHERE k=?').run(k);
+}
+// Check on first observation and periodically thereafter. Probe outside the
+// write lock, once per host, then compare the whole task AND owner again.
+// A new prompt, subagent, or resumed voice turn may have arrived meanwhile.
+function recovery(db,exited){
+  let due=0;
+  return function sweep(now){
+    if(due>now&&due<=now+3000)return;
+    due=now+3000;
+    const rows=db.prepare("SELECT t.*,m.k,m.v FROM tasks t JOIN meta m ON m.k='host:'||t.session||':'||t.actor").all();
+    const hosts=new Map(),stale=[];
+    for(const row of rows){
+      if(row.t<now-lease){stale.push(row);continue}
+      if(!hosts.has(row.v)){
+        try{hosts.set(row.v,exited(row.v)===true)}catch{hosts.set(row.v,false)}
+      }
+      if(hosts.get(row.v))stale.push(row);
+    }
+    if(!stale.length)return;
+    transaction(db,()=>{
+      const drop=db.prepare('DELETE FROM tasks WHERE session=? AND actor=? AND turn=? AND t=? AND EXISTS(SELECT 1 FROM meta WHERE k=? AND v=?)');
+      let count=0;
+      for(const r of stale)count+=drop.run(r.session,r.actor,r.turn,r.t,r.k,r.v).changes;
+      if(count){
+        put(db,'last',now);
+        reconcile(db,now);
+      }
+    });
+  };
+}
+function record(e, time=Date.now(),resolveHost=taskHost) {
   const name=e?.hook_event_name;
   if (!EVENTS.includes(name) || !id(e.session_id)) return false;
   if(name==='PreToolUse'&&!inputTool.test(e.tool_name))return false;
@@ -121,6 +163,9 @@ function record(e, time=Date.now()) {
   const session=hash(e.session_id);
   const turn=id(e.turn_id)?hash(e.turn_id):'';
   const details=name==='UserPromptSubmit'?signals.sample(e):null;
+  const start=name==='UserPromptSubmit'||name==='SubagentStart';
+  let owner;
+  if(start)try{owner=resolveHost()}catch{/* Still record the task if detection is unavailable. */}
   const db=connect();
   try {
     if(name==='PermissionRequest'||name==='PreToolUse'||name==='PostToolUse'){
@@ -134,15 +179,17 @@ function record(e, time=Date.now()) {
       if(name==='UserPromptSubmit'&&turn&&db.prepare(
         "SELECT 1 FROM tasks WHERE session=? AND actor='main' AND turn=? AND t BETWEEN ? AND ?"
       ).get(session,turn,time-lease,time+10000)){
+        bindHost(db,session,actor,owner);
         continued=true;
         return;
       }
       if(name==='SessionEnd') {
         db.prepare('DELETE FROM tasks WHERE session=?').run(session);
-      } else if (name==='UserPromptSubmit'||name==='SubagentStart') {
+      } else if (start) {
         // A fresh submission supersedes any earlier request from this actor.
         db.prepare('DELETE FROM waits WHERE session=? AND actor=?').run(session,actor);
         db.prepare('INSERT OR REPLACE INTO tasks VALUES(?,?,?,?)').run(session,actor,turn,time);
+        bindHost(db,session,actor,owner);
         if(details){
           const raw=JSON.stringify(details);
           if(details.level<0&&get(db,'lastKnownLevel')==null){
@@ -285,4 +332,4 @@ function status(db,now=Date.now()) {
     .get(now-lease,now+10000,now-180);
   return {state,active,last,waiting,signal:signals.current(db,now,lease),started:Number(get(db,'started')||0)};
 }
-module.exports={finishTurn,applyTurnLevel,idleSelection,effortRetry,connect,transaction,get,put,status,record,EVENTS,directory,lease};
+module.exports={recovery,finishTurn,applyTurnLevel,idleSelection,effortRetry,connect,transaction,get,put,status,record,EVENTS,directory,lease};

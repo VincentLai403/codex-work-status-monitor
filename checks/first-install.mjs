@@ -13,7 +13,7 @@ const root=source?realpathSync(source):fileURLToPath(new URL('../',import.meta.u
 const dir=realpathSync(work),exe=realpathSync(bin);
 const home=mkdtempSync(path.join(dir,'first-install-'));
 const project=JSON.parse(readFileSync(path.join(root,'plugins/status-icon/plugin.json'),'utf8'));
-assert.equal(project.version,'0.1.21');
+assert.equal(project.version,'0.1.22');
 assert.equal(JSON.parse(readFileSync(path.join(root,'plugins/status-icon/.codex-plugin/plugin.json'),'utf8')).version,project.version);
 const env={STATUS_ICON_NO_WINDOW:'1',CODEX_HOME:home,TEMP:dir,TMP:dir};
 const marketPath=path.join(root,'.agents/plugins/marketplace.json');
@@ -108,13 +108,13 @@ try{
    assert.equal((await call(targets[1],'hook_review_status')).structuredContent.state,'pending');
    console.log('PASS registered Codex discovery and panel audit without changing trust');
  }
- for(const legacyVersion of ['0.1.14','0.1.15','0.1.16','0.1.17','0.1.18','0.1.19','0.1.20'])for(const view of ['panel','compact']){
+ for(const legacyVersion of ['0.1.14','0.1.15','0.1.16','0.1.17','0.1.18','0.1.19','0.1.20','0.1.21'])for(const view of ['panel','compact']){
    const uri='ui://status-icon/'+view+'-'+legacyVersion+'.html';
    const legacy=(await request('mcpServer/resource/read',{...targets[0],uri})).contents[0];
    assert.equal(legacy.uri,uri);
    assert.ok(legacy.text.includes('data-strip="true"')&&legacy.text.includes('data-view="'+view+'"'));
  }
- console.log('PASS 0.1.14/0.1.15/0.1.16/0.1.17/0.1.18/0.1.19/0.1.20 panel and compact links still load inline');
+ console.log('PASS 0.1.14/0.1.15/0.1.16/0.1.17/0.1.18/0.1.19/0.1.20/0.1.21 panel and compact links still load inline');
  assert.ok(!(await call(targets[1],'settings_update',{set:{size:56}})).isError);
  await request('config/mcpServer/reload');
  if(scenario==='external')await request('plugin/install',info);
